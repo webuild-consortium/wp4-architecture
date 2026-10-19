@@ -28,29 +28,25 @@ Version 0.1 (Proposal)
 
 # 1. Introduction
 
-This document defines the WE BUILD Conformance Specification for the exchange of attribute data between an authentic source and a Qualified Trust Service Provider (QTSP). It covers source-side provision and verification of data that a QTSP uses when issuing an electronic attestation of attributes (EAA), including a Qualified EAA (QEAA) where the QTSP acts as a qualified attestation provider.
+Digital attestations are only useful when their underlying attributes can be obtained and assessed reliably. In WE BUILD, those attributes may come from different public- and private-sector authentic sources, while QTSPs need to use them across organisational and national boundaries. A shared approach to the exchange can improve interoperability without requiring sources to expose the same internal systems or use identical data models.
 
-The specification is intended to work across authentic sources and attestation use cases in the WE BUILD consortium. The EU Company Certificate (EUCC) flow in BU2 is an initial use case, not the limit of scope. It defines a common mandatory retrieval capability and an optional verification capability, while leaving attestation-specific attribute schemas and national source-system details to applicable profiles.
-
-ETSI TS 119 478 V1.1.1 (2026-01), *Specification of interfaces related to Authentic Sources*, specifies the Authentic Source interfaces I2 (`Verify`) and I3 (`Retrieve`), as well as I1 (`Discover`) and, for its HTTP/OAuth binding, I4 (`Authorize`). Under TS 119 478, I2 `Verify` is required and I3 `Retrieve` is optional. The specification defines two interface bindings: HTTP/OAuth and ISO 15000.
-
-This WE BUILD specification deliberately sets a different common capability baseline for consortium interoperability: `Retrieve` is required and `Verify` is optional. This is a WE BUILD profile decision, not the TS 119 478 requirement set. An implementation that claims conformance to TS 119 478 **MUST** also implement I2 `Verify` and satisfy all other applicable requirements of the selected TS 119 478 binding. ETSI TS 119 471 remains relevant to the QTSP's policy and security obligations when issuing QEAAs; it does not define this source API.
-
-The statutory context described by TS 119 478 includes verification under eIDAS Article 45e for specified attributes relying on public-sector authentic sources, and it also defines optional retrieval of additional attributes at the user's request. WE BUILD may reuse these interfaces for broader public- or private-sector attestation scenarios, but each profile **MUST** state its applicable legal basis and **MUST NOT** imply that every TS 119 478 legal obligation applies unchanged to every such scenario.
+This specification establishes common expectations for how an Authentic Source Interface Provider and a QTSP exchange attribute data. It aims to make that interaction predictable and testable across WE BUILD use cases, while allowing profiles to specify the attributes, legal basis, and source-specific conditions. The BU2 EUCC flow is an initial use case; the specification is intended to support other attestation scenarios as well.
 
 This document should be read together with the applicable attestation rulebook, the relevant WE BUILD credential-issuance specification, and any use-case profile that defines the requested attributes and subject identifiers.
 
 # 2. Scope
 
-This specification covers the logical interface by which a QTSP obtains current attribute data from an authentic source and, where supported, asks the source to verify attributes supplied by another party.
+This specification covers the logical interface by which a QTSP obtains current attribute data from an authentic source and, where supported, asks the source to verify attributes supplied by another party. It covers source-side provision and verification used in issuing electronic attestations of attributes (EAAs), including Qualified EAAs (QEAAs), without defining the QTSP's complete issuance process.
 
 The WE BUILD common baseline is:
 
 - the Authentic Source Interface Provider (ASIP) **MUST** support QTSP-initiated `Retrieve` for its declared data sets;
-- the Authentic Source **MAY** support `Verify` as an additional operation; and
+- the Authentic Source Interface Provider (ASIP) **MAY** support `Verify` as an additional operation; and
 - a QTSP **MUST** support `Retrieve` for each source and profile it claims to interoperate with.
 
 This baseline strengthens TS 119 478 by requiring I3 `Retrieve`, which TS 119 478 makes optional. It does not make I2 `Verify` optional for an implementation claiming TS 119 478 conformance. An Authentic Source that implements only the WE BUILD baseline **MUST NOT** claim TS 119 478 conformance.
+
+TS 119 478 addresses verification under eIDAS Article 45e for specified attributes relying on public-sector authentic sources, and also defines optional retrieval of additional attributes at the user's request. WE BUILD may reuse its interfaces for broader public- or private-sector attestation scenarios. Each profile **MUST** state its applicable legal basis and **MUST NOT** imply that every TS 119 478 legal obligation applies unchanged to every scenario.
 
 This specification is credential-format neutral. It does not define the content schema for every EAA, the legal basis for a particular disclosure, or the QTSP's complete issuance process. A profile **MUST** identify the applicable attribute schema, subject identifier, purpose, source, and any stricter assurance or security requirements.
 
@@ -90,6 +86,8 @@ The QTSP and Authentic Source may be separate legal entities. A component may fu
 # 5. Protocol Overview
 
 The QTSP first establishes that it is communicating with the intended Authentic Source and is authorised to request the relevant data. For each issuance transaction, it submits a purpose-bound request identifying the subject and the attributes required by the applicable profile. The source returns the requested data and its response status. The QTSP evaluates that response against its issuance policy and the applicable attestation rulebook before issuing an attestation.
+
+ETSI TS 119 478 V1.1.1 (2026-01), *Specification of interfaces related to Authentic Sources*, specifies I2 (`Verify`) and I3 (`Retrieve`), as well as I1 (`Discover`) and, for its HTTP/OAuth binding, I4 (`Authorize`). Under TS 119 478, I2 `Verify` is required and I3 `Retrieve` is optional. It defines HTTP/OAuth and ISO 15000 interface bindings. ETSI TS 119 471 is relevant to the QTSP's policy and security obligations when issuing QEAAs; it does not define this source API.
 
 For WE BUILD conformance, `Retrieve` is mandatory: the QTSP asks the source to return attributes held by, or obtainable from, that source. `Verify` is optional: the QTSP submits candidate attribute values and asks the source to compare them with authoritative records. For TS 119 478 conformance, the requirements are different: I2 `Verify` is mandatory, while I3 `Retrieve` is optional. The WE BUILD profile therefore adds mandatory retrieval without implying that the ETSI-mandatory verification interface can be omitted by an ETSI-conforming implementation.
 
