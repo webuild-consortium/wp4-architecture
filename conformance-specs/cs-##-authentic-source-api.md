@@ -143,8 +143,23 @@ An implementation claiming conformance **MUST**:
 4. reject malformed, unauthenticated, unauthorised, or context-mismatched messages; and
 5. preserve sufficient transaction evidence to demonstrate what was requested, which source responded, when the exchange occurred, and what result was returned, subject to applicable data-protection and retention requirements.
 
-## 7.2 QTSP requirements
+## 7.2 Authentic Source requirements
 
+An Authentic Source Interface Provider conforming to the WE BUILD common baseline **MUST**:
+
+1. provide a `Retrieve` capability for each data set it declares as supported;
+2. return only data it is authorised to disclose and that is within the scope of the request;
+3. identify the interface provider and, where it acts for another entity, the Authentic Source, as required by the selected binding;
+4. ensure that returned data and status represent the source's authoritative records at the time indicated in the response;
+5. protect the confidentiality and integrity of requests and responses and authenticate the requesting QTSP according to the selected binding and service agreement;
+6. use the selected binding's defined success, failure, not-found, and deferred-response behaviour; and
+7. publish or agree the data sets, identifier schemes, supported operations, and operational conditions that it supports.
+
+An Authentic Source Interface Provider **MAY** provide `Verify` under the WE BUILD common baseline. If it does, it **MUST** return the result semantics required by the selected binding. An implementation claiming TS 119 478 conformance **MUST** provide I2 `Verify` as required by that specification.
+
+## 7.3 QTSP requirements and differing EAASP requirements
+
+### 7.3.1 QTSP requirements
 A QTSP conforming to this specification **MUST**:
 
 1. implement the client side of `Retrieve` for each source and data set it claims to support;
@@ -156,7 +171,7 @@ A QTSP conforming to this specification **MUST**:
 7. not issue an attestation on the basis of a failed, indeterminate, stale, or invalid response unless its applicable policy explicitly permits an alternative evidence path and that path is independently satisfied; and
 8. apply the applicable EAASP or QEAASP requirements of ETSI TS 119 471 for the EAA service it operates.
 
-### 7.2.1 EAA provider proofing obligations
+### 7.3.2 EAA provider proofing obligations
 
 When acting as an EAASP, the QTSP **MUST**, in accordance with its EAA service policy and EAA policy:
 
@@ -172,52 +187,14 @@ These requirements reflect ETSI TS 119 471 clauses 4.2.1.1, 4.2.2.1, and 4.2.2.2
 
 A QTSP **MUST** implement the `Verify` API operation when it claims conformance to TS 119 478 or to another applicable WE BUILD conformance specification that requires `Verify`. Otherwise, under the WE BUILD common baseline, it **MAY** use `Retrieve` as its source interaction. This optionality concerns the API operation only; it does not waive any attribute-verification obligation imposed on the EAASP/QEAASP by its EAA policy, applicable law, or ETSI TS 119 471.
 
-## 7.3 Authentic Source requirements
 
-An Authentic Source Interface Provider conforming to the WE BUILD common baseline **MUST**:
 
-1. provide a `Retrieve` capability for each data set it declares as supported;
-2. return only data it is authorised to disclose and that is within the scope of the request;
-3. identify the interface provider and, where it acts for another entity, the Authentic Source, as required by the selected binding;
-4. ensure that returned data and status represent the source's authoritative records at the time indicated in the response;
-5. protect the confidentiality and integrity of requests and responses and authenticate the requesting QTSP according to the selected binding and service agreement;
-6. use the selected binding's defined success, failure, not-found, and deferred-response behaviour; and
-7. publish or agree the data sets, identifier schemes, supported operations, and operational conditions that it supports.
-
-An Authentic Source Interface Provider **MAY** provide `Verify` under the WE BUILD common baseline. If it does, it **MUST** return the result semantics required by the selected binding. An implementation claiming TS 119 478 conformance **MUST** provide I2 `Verify` as required by that specification.
-
-## 7.4 Data protection and security
-
-The QTSP and Authentic Source Interface Provider **MUST**:
-
-1. use the authenticated transport and message-protection mechanisms required by the selected binding and this specification;
-2. apply access control so that a QTSP can invoke only the operations and data sets for which it is authorised;
-3. protect credentials, keys, and tokens against disclosure, misuse, and unauthorised reuse, and maintain a process for rotation and revocation;
-4. minimise personal and business data in requests, responses, and logs;
-5. retain and disclose transaction evidence only as required for the service, applicable law, and the agreed retention policy; and
-6. define operational procedures for security incidents, suspected compromise, planned maintenance, and service unavailability.
-
-Where the deployment uses the TS 119 478 HTTP/OAuth binding, the implementation **MUST** meet its requirements for OAuth 2.0 authorization-code flow, user identification and authorization, PKCE, client authentication, and sender-constrained access tokens. Where it uses the ISO 15000 binding, authorization and evidence that the request is user-authorized **MUST** be handled as required by TS 119 478. These binding-specific requirements **MUST NOT** be replaced with a generic mutual-TLS requirement. For HTTP/OAuth client registration, the QTSP **SHOULD** consider the TS 119 478 recommendation to use Wallet-Relying Party Access Certificates (WRPAC) under ETSI TS 119 411-8 and to validate QTSP entitlement through the applicable national register. Authentication of the interface provider alone does not establish that it is authoritative for a particular data set; that authority must be established separately.
 
 # 8. Interface Definitions
 
 The logical operations below are binding requirements. Wire-level endpoint paths, encodings, and field names **MUST** follow the applicable ETSI binding or another binding explicitly defined by an applicable WE BUILD conformance specification; they are not redefined here. Each logical item below **MUST** be mapped to the selected binding.
 
-## 8.1 Retrieve
-
-*Direction:* QTSP → Authentic Source  
-*Operation:* `Retrieve`  
-*ETSI operation:* I3  
-*Capability:* REQUIRED for WE BUILD conformance; OPTIONAL under ETSI TS 119 478
-
-Where a deployment uses TS 119 478, the request and response **MUST** follow the selected ETSI binding. Any other binding **MUST** be defined by an applicable WE BUILD conformance specification; conformance to that binding alone **MUST NOT** be claimed as TS 119 478 conformance. Implementations **MUST NOT** assume that fields in one binding map directly to fields in the other.
-
-- **HTTP/OAuth:** I3 uses `POST /retrieve`. The request body contains the requested attribute identifiers; subject identification and user authorization are obtained through I4 and conveyed as specified by the TS 119 478 OAuth flow. A successful response contains the retrieved attributes and provider identification, and identifies the Authentic Source separately when the ASIP is an intermediary. The HTTP status codes and response object **MUST** follow TS 119 478 clause 6.1.2, including its `200`, `400`, `401`, `404`, and `501` semantics.
-- **ISO 15000:** I3 uses the TS 119 478 Retrieve query and response model. The request carries the subject and attribute details and the required request context; the response uses the specified per-attribute `RetrieveResult` and the defined success, failure, or deferred-response form.
-
-An applicable WE BUILD conformance specification or source-service agreement **MAY** define additional transaction-correlation or freshness requirements. Such requirements **MUST NOT** require fields to be added to an ETSI message in a way that breaks the selected binding; extensions **MUST** use a mechanism permitted by that binding.
-
-## 8.2 Verify
+## 8.1 Verify
 
 *Direction:* QTSP → Authentic Source  
 *Operation:* `Verify`  
@@ -231,6 +208,20 @@ When implemented, `Verify` **MUST** follow the selected binding. Where a deploym
 - **ISO 15000:** I2 uses the TS 119 478 Verification query and response model, including its per-attribute results and defined success, failure, and deferred-response forms.
 
 An implementation **MUST NOT** redefine or collapse the result semantics of the selected binding. A `Verify` result applies only to the attributes and subject represented in that request.
+
+## 8.2 Retrieve
+
+*Direction:* QTSP → Authentic Source  
+*Operation:* `Retrieve`  
+*ETSI operation:* I3  
+*Capability:* REQUIRED for WE BUILD conformance; OPTIONAL under ETSI TS 119 478
+
+Where a deployment uses TS 119 478, the request and response **MUST** follow the selected ETSI binding. Any other binding **MUST** be defined by an applicable WE BUILD conformance specification; conformance to that binding alone **MUST NOT** be claimed as TS 119 478 conformance. Implementations **MUST NOT** assume that fields in one binding map directly to fields in the other.
+
+- **HTTP/OAuth:** I3 uses `POST /retrieve`. The request body contains the requested attribute identifiers; subject identification and user authorization are obtained through I4 and conveyed as specified by the TS 119 478 OAuth flow. A successful response contains the retrieved attributes and provider identification, and identifies the Authentic Source separately when the ASIP is an intermediary. The HTTP status codes and response object **MUST** follow TS 119 478 clause 6.1.2, including its `200`, `400`, `401`, `404`, and `501` semantics.
+- **ISO 15000:** I3 uses the TS 119 478 Retrieve query and response model. The request carries the subject and attribute details and the required request context; the response uses the specified per-attribute `RetrieveResult` and the defined success, failure, or deferred-response form.
+
+An applicable WE BUILD conformance specification or source-service agreement **MAY** define additional transaction-correlation or freshness requirements. Such requirements **MUST NOT** require fields to be added to an ETSI message in a way that breaks the selected binding; extensions **MUST** use a mechanism permitted by that binding.
 
 ## 8.3 Transport and security binding
 
@@ -247,6 +238,7 @@ The WE BUILD common baseline in this specification **MUST** require I3 `Retrieve
 - any stricter security, operational, timeout, retry, and service-level requirements.
 
 I1 `Discover` is not required by this specification's common baseline. Where a deployment uses I1, it **MUST** apply the TS 119 478 discovery model for attribute metadata and data-service endpoints. The BU2 EUCC deployment **SHOULD** use the TS 119 478 I3 `Retrieve` operation. A source that claims TS 119 478 conformance **MUST** also implement I2 `Verify`, even if the BU2 issuance flow uses retrieval for a particular transaction.
+
 # 9. Conformance
 
 An implementation conforms to this specification only for the role(s) and data sets it declares, and only where it meets the applicable requirements in Section 7 and supports the relevant flows in Section 6.
@@ -265,6 +257,19 @@ Conformance claims **MUST** identify:
 - the applicable protocol binding and its version.
 
 Other applicable WE BUILD conformance specifications **MAY** define stricter requirements for specific use cases. They **MUST NOT** weaken the mandatory requirements in this specification.
+
+# 10.  Data protection and security
+
+The QTSP and Authentic Source Interface Provider **MUST**:
+
+1. use the authenticated transport and message-protection mechanisms required by the selected binding and this specification;
+2. apply access control so that a QTSP can invoke only the operations and data sets for which it is authorised;
+3. protect credentials, keys, and tokens against disclosure, misuse, and unauthorised reuse, and maintain a process for rotation and revocation;
+4. minimise personal and business data in requests, responses, and logs;
+5. retain and disclose transaction evidence only as required for the service, applicable law, and the agreed retention policy; and
+6. define operational procedures for security incidents, suspected compromise, planned maintenance, and service unavailability.
+
+Where the deployment uses the TS 119 478 HTTP/OAuth binding, the implementation **MUST** meet its requirements for OAuth 2.0 authorization-code flow, user identification and authorization, PKCE, client authentication, and sender-constrained access tokens. Where it uses the ISO 15000 binding, authorization and evidence that the request is user-authorized **MUST** be handled as required by TS 119 478. These binding-specific requirements **MUST NOT** be replaced with a generic mutual-TLS requirement. For HTTP/OAuth client registration, the QTSP **SHOULD** consider the TS 119 478 recommendation to use Wallet-Relying Party Access Certificates (WRPAC) under ETSI TS 119 411-8 and to validate QTSP entitlement through the applicable national register. Authentication of the interface provider alone does not establish that it is authoritative for a particular data set; that authority must be established separately.
 
 # References
 
