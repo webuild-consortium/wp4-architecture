@@ -1266,6 +1266,24 @@ Response fields are defined in Section 7.2.
 
 **Publication** by a Subscriber uses HTTPS POST to the same path, authenticated by mutual TLS with the Subscriber certificate.
 
+*Request fields:*
+
+| Field | Type | Requirement | Description |
+|---|---|---|---|
+| `key_packages` | array | MUST | KeyPackages to publish, each with the fields of `key_packages[]` above |
+
+*Response fields:*
+
+| Field | Type | Requirement | Description |
+|---|---|---|---|
+| `accepted` | array of string | MUST | `id` of each KeyPackage published |
+
+| Status | Meaning |
+|---|---|
+| `200 OK` | KeyPackages published |
+| `400 Bad Request` | Malformed request or KeyPackage |
+| `403 Forbidden` | Not a registered Subscriber |
+
 ---
 
 ## 19.3 Onboarding Endpoint
