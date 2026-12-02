@@ -830,7 +830,7 @@ A QTSP **MUST** generate one ERDS evidence record for each WMP evidence event, w
 | `relay_forwarded` | `ContentConsignment` | Sender QTSP | Message forwarded to next hop |
 | `delivery_attempted` | `ConsignmentNotification` | Recipient QTSP | Recipient offline; message queued and notification raised |
 | `delivery_confirmed` | `ContentHandover` | Recipient QTSP | Content handed over to the EBW endpoint |
-| `delivery_failed` | `ContentHandoverFailure` | Recipient QTSP | Handover permanently failed |
+| `delivery_failed` | `ContentHandoverFailure` | Recipient QTSP | Handover permanently failed, or `wmp.message.ack` status `failed` |
 | `delivery_expired` | `ContentHandoverFailure` | Sender QTSP | Queued message expired before handover |
 | `retrieval_confirmed` | `ContentAccessTracking` | Recipient QTSP | `wmp.message.ack` status `received` |
 | `retrieval_timeout` | `ContentHandoverFailure` | Recipient QTSP | No ack within the retention period |
