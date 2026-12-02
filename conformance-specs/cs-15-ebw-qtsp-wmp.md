@@ -499,7 +499,7 @@ The QTSP **MUST**:
 4. Verify that the Subscriber is registered (Section 8) and not suspended.
 5. Reject with `-31002` (Not authorized) on any failure.
 
-The QTSP **MUST** authenticate itself to the EBW. It does so implicitly via its TLS server certificate, and **MUST** additionally return an `auth` object of type `x5c` in the session create result ([WMP-CORE] §4.4.5) carrying its qualified certificate chain. The EBW **MUST** verify that chain against the EU Trusted List and **MUST NOT** proceed on a session with a QTSP whose qualified status it cannot establish.
+The QTSP **MUST** authenticate itself to the EBW. It does so implicitly via its TLS server certificate, and **MUST** additionally return an `auth` object of type `x5c` in the session create result ([WMP-CORE] §4.4.5) carrying its qualified certificate chain. The EBW **MUST** verify that chain against the EU Trusted List, **MUST** verify that the leaf certificate carries the DNS SAN of the QTSP identifier it named in `participants` (Section 6.2), and **MUST NOT** proceed on a session with a QTSP whose qualified status it cannot establish.
 
 ### 9.3 Session Resumption
 
