@@ -161,7 +161,7 @@ For non-qualified EAA Providers: If your Use Case requires a Trusted List (or Lo
 
 | Registry | Description | Onboarding |
 |:---|:---|:---|
-| **WEBUILD – Wallet Providers** | Providers of digital identity wallet solutions | [Wallet Provider onboarding](https://github.com/webuild-consortium/wp4-wallets-group/blob/main/guidance/trusted-list-onboarding/README.md) |
+| **WEBUILD – Wallet Providers** | Providers of digital identity wallet solutions | [Trusted Lists onboarding](https://github.com/webuild-consortium/wp4-trust-group/blob/main/task1-use-cases/subtask1-1-onboarding/trusted-lists-onboarding.md) · [Certificate and CSR profile](https://github.com/webuild-consortium/wp4-trust-group/blob/main/task3-x509-pki-etsi/certificate-profiles-pid-wallet-eaa-qeaa-psbeaa-providers-etsi-ts-119-412-6.md#wallet-provider-signseal-certificate) |
 
 #### Holder role exception
 
