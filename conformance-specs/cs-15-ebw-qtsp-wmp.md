@@ -612,6 +612,7 @@ Per [WMP-MLS] Section 4.3, the split between ciphertext and plaintext framing is
 | All other content fields in `params` | `wmp.version`, `wmp.session_id`, `wmp.sender` |
 | `result` / `error` on responses | `wmp.encrypted`, `wmp.epoch`, `wmp.timestamp` |
 | | `wmp.signature`, `wmp.timestamp_token`, `wmp.relay_chain` |
+| | `consignment_mode` ([WMP-CORE] §3.5), `recipient_assurance_level` ([WMP-CORE] §3.5.1) — the QTSP reads these to drive the consignment flow (Section 13) and enforce the assurance gate; it cannot decrypt, so a mode inside the ciphertext is invisible to the only party that acts on it (found live in the 2026-11-26 acceptance round: a `consented_signed` deliver rode as `basic` and the acceptance flow never started) |
 
 The QTSP routes on the plaintext `wmp` metadata alone. It **MUST NOT** attempt to decrypt, log, or inspect the ciphertext.
 
