@@ -51,8 +51,9 @@ def generate_qmd(md: str, numbered: bool) -> str:
         for line in lines:
             # Fix Mermaid syntax for Quarto
             line = line.replace('```mermaid', '```{mermaid}')
-            # Fix links to conformance specifications in the published page
+            # Fix links to conformance specifications / ADRs in the published page
             line = line.replace('](../conformance-specs/', '](')
+            line = line.replace('](../adr/', '](')
             qmd_file.write(line)
     return qmd
 
