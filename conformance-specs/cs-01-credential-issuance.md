@@ -1,10 +1,11 @@
 # WE BUILD - Conformance Specification:  Credential Issuance
 
-Version 1.5
-Date: 04 November 2026
+Version 1.6
+Date: 01 December 2026
 
 **Revision history**
 
+* Version 1.6 (1 December 2026): Removed `nonce` from the Pushed Authorisation Request, resolving issue [#412](https://github.com/webuild-consortium/wp4-architecture/issues/412).
 * Version 1.5 (4 November 2026): Allowed the Pre-Authorised Code grant without a Transaction Code under defined conditions, resolving issue [#361](https://github.com/webuild-consortium/wp4-architecture/issues/361).
 * Version 1.4 (12 October 2026): Aligned with TS-03 v1.5.2, resolving issue [#330](https://github.com/webuild-consortium/wp4-architecture/issues/330).
 * Version 1.3 (28 August 2026): Clarified that re-issuance and the Deferred Credential Endpoint are OPTIONAL for Issuers, resolving issue [#297](https://github.com/webuild-consortium/wp4-architecture/issues/297).
@@ -152,6 +153,9 @@ Both modes are required in this profile.
 > [!NOTE]
 > **CS01_05**: OpenID4VCI [1] section 13.6.2 describes a Transaction Code phishing attack, in which an attacker operating a Credential Issuer site induces the Holder to enter into the Wallet a Transaction Code issued by an unrelated service, such as a payment service, and thereby obtains access to that service. OpenID4VCI RECOMMENDS that Wallets interact with trusted Credential Issuers only, and states that the Wallet MAY show the End-User the Credential Issuer endpoint before the Transaction Code is sent. Where a Transaction Code is used for the Pre-Authorised Code grant (NOTE **CS01_03**), both mitigations are profiled as normative requirements in section 7.2.
 
+> [!NOTE]
+> **CS01_06**: The authorisation request has no `nonce` parameter. OAuth 2.0 and OpenID4VCI [1] section 5.1 do not define one for this request. RFC 9126 [10] section 7.5 names PKCE, a unique `state` or the OIDC `nonce` as alternative ways to prevent request URI swapping, and this profile requires both PKCE with `S256` and `state`.
+
 # 6. High-level Flows
 
 This section presents the flows as text-based sequence descriptions.
@@ -182,7 +186,6 @@ This section presents the flows as text-based sequence descriptions.
  	* `redirect_uri`
     * `response_type=code`
     * `state`
-    * `nonce`
 1. The WU sends this request to the Issuer’s PAR endpoint, with client authentication bound to the WUA. \
 2. The PAR endpoint returns a `request_uri` and a validity period.
 
@@ -633,7 +636,7 @@ The exact JSON structure MUST comply with OpenID4VCI Credential Offer definition
 * `code_challenge_method=S256`
 * `redirect_uri`
 * `response_type=code`
-* `state`, `nonce`
+* `state`
 * `issuer_state`, when provided in the `authorization_code` grant object of a Credential Offer (section 8.2)
 
 **Response**
@@ -802,3 +805,5 @@ Profiles may define additional constraints for specific WE BUILD credential type
 [8] IETF (2023) RFC 9449: OAuth 2.0 Demonstrating Proof of Possession (DPoP). Available at: [https://www.rfc-editor.org/rfc/rfc9449](https://www.rfc-editor.org/rfc/rfc9449) (Accessed: 5 June 2026).
 
 [9] European Digital Identity Cooperation Group (2025) The European Digital Identity Wallet Architecture and Reference Framework, Discussion Paper for Topic B: Re-issuance and batch issuance of PIDs and Attestations, version 0.9, 17 February. Available at: [https://github.com/eu-digital-identity-wallet/eudi-doc-architecture-and-reference-framework/blob/v2.9.0/docs/discussion-topics/b-re-issuance-and-batch-issuance-of-pids-and-attestations.md](https://github.com/eu-digital-identity-wallet/eudi-doc-architecture-and-reference-framework/blob/v2.9.0/docs/discussion-topics/b-re-issuance-and-batch-issuance-of-pids-and-attestations.md) (Accessed: 10 July 2026).
+
+[10] IETF (2021) RFC 9126: OAuth 2.0 Pushed Authorization Requests. Available at: [https://www.rfc-editor.org/rfc/rfc9126](https://www.rfc-editor.org/rfc/rfc9126)
