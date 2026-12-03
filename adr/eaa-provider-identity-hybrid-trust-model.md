@@ -29,13 +29,13 @@ The two models were compared in the focus group on EBWOID, mutual identification
 
 The Chaining Model and the Central Registry API Model are adopted as **complementary** mechanisms for EAA Provider identity verification, not as mutually exclusive alternatives. Both mechanisms MAY be used within the WE BUILD ecosystem, and the choice between them is made per attestation type.
 
-1. **The EAA Provider selects the mechanism per use case.** The attestation rulebook for each EAA type SHALL state which trust mechanism applies. Where the rulebook selects the Chaining Model, the EAA header MUST carry the chained EBWOID (and delegated Issuing Attestation where used). Where the rulebook selects the Central Registry API Model, the EAA header MUST carry the issuer's EUID and signing key.
+1. **The EAA Provider selects the mechanism per EAA Type.** The attestation rulebook for each EAA type SHALL state which trust mechanism applies. Where the rulebook selects the Chaining Model, the EAA header MUST carry the chained EBWOID (and delegated Issuing Attestation where used). Where the rulebook selects the Central Registry API Model, the EAA header MUST carry the issuer's EUID and signing key.
 
-2. **The Verifier supports both mechanisms.** A Verifier (an EBW in the Verifier role, or any other validator of EAAs) SHALL be able to handle both patterns. On receiving an EAA, it inspects the header:
+3. **The Verifier supports both mechanisms.** A Verifier (an EBW in the Verifier role, or any other validator of EAAs) SHALL support the mechanisms that the rulebook selects for each EAA type it accepts. On receiving an EAA, it inspects the header:
    - If a full chained credential (such as the EBWOID) is present, it performs the offline, self-contained cryptographic validation of the chain.
    - If only the issuer's identifier and signing key are present, it performs the live key-binding query against the Member State trust registry endpoint as specified in [Verify EAA issuer key binding via an AuthZEN API call](eaa-key-binding-authzen.md), including authentication of that endpoint against a Trusted List or List of Trusted Entities, and handles a negative decision or an unreachable endpoint according to its trust policy.
 
-3. **Neither ADR is obsoleted.** [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) and [Verify EAA issuer key binding via an AuthZEN API call](eaa-key-binding-authzen.md) each remain the normative specification of their respective mechanism. This ADR governs how they coexist. The requirement in [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) is that every EAA carry the chained EBWOID is to be read as applying to EAAs whose rulebook selects the Chaining Model.
+4. **Neither ADR is obsoleted.** [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) and [Verify EAA issuer key binding via an AuthZEN API call](eaa-key-binding-authzen.md) each remain the normative specification of their respective mechanism. This ADR governs how they coexist. The requirement in [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) is that every EAA carry the chained EBWOID is to be read as applying to EAAs whose rulebook selects the Chaining Model.
 
 ```mermaid
 flowchart TD
@@ -50,14 +50,14 @@ flowchart TD
 
 What becomes easier?
 
-- **Use-case designers decide.** The choice of trust mechanism moves from a small architecture group to the business and legal experts designing each attestation. They can pick the model that best fits the security, compliance and operational constraints of their attestation type.
+- **EAA rulebook authors decide.** The choice of trust mechanism moves from a small architecture group to the business and legal experts designing each attestation. They can pick the model that best fits the security, compliance and operational constraints of their attestation type.
 - **WE BUILD's grant objectives are met on both counts.** The consortium can fully "test out and give feedback" on both architectural patterns. It can pilot the short-term viable Chaining Model for the MVP+ iteration, while helping to "identify the regulatory, semantic, and technical gaps" that currently block the Central Registry API Model, such as the missing point-in-time query and the trust registry endpoint directory. This provides real-world feedback to the European Commission on both.
 - **Short-term availability for WE BUILD.** Validating an X.509-based chain is already a prerequisite for any wallet that verifies the EBWOID itself. If Wallet Providers support attestation chaining, a compliant solution for the MVP+ pilots can be made available quickly.
 - **Future-proofing and extensibility.** The chaining mechanism is inherently extensible. To integrate with an EBSI-based system, for example, a new EBWOID variant could be defined that chains a `did:ebsi` identifier. The same pattern allows other decentralised trust infrastructures to be integrated in parallel, without a forklift upgrade of the entire ecosystem.
 
 What becomes more difficult?
 
-- **Implementation effort for Wallet Providers.** Wallet Providers need to implement the verification logic for both models, and the header inspection that selects between them.
+- **Implementation effort for Wallet Providers.** Wallet Providers need to implement the verification logic for both models if they want to support an attestation set that require both models.
 - **Rulebooks must be explicit.** Every attestation rulebook needs to state which mechanism applies. An EAA whose rulebook is silent on this cannot be verified consistently across Verifiers.
 
 How do we address the risks introduced by this change?
