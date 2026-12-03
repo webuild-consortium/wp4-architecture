@@ -55,7 +55,7 @@ graph TB
 <!--BEGIN INDEX-->
 | **WBCS #** | **WBCS Title** | **Version** | **Maturity** |
 | ---------- | -------------- | ----------- | ------------ |
-| CS-001 | [Credential Issuance](cs-01-credential-issuance.md) | 1.5 | Approved |
+| CS-001 | [Credential Issuance](cs-01-credential-issuance.md) | 1.6 | Approved |
 | CS-002 | [Credential Presentation](cs-02-credential-presentation.md) | 1.3 | Approved |
 | CS-003 | [Remote Qualified Signing with Wallet Units](cs-03-remote-signing-with-wallet-units.md) | 1.2 | Approved |
 | CS-004 | [Individual Wallet Unit Attestation (WUA) Lifecycle](cs-04-wua-lifecycle.md) | 1.2 | Approved |
