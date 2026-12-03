@@ -6,6 +6,44 @@
 
 **Status rule:** All scenario-specific applicability, exact test-case IDs, owners, evidence, results and sign-off belong in the use case's copy of [webuild-scenario-tracking-template.md](webuild-scenario-tracking-template.md), in the use case's own repository. Generic examples below are not mandatory test-case selections.
 
+## Table of Contents
+
+- [Identification and Wallet Setup](#identification-and-wallet-setup)
+  - [Stage 1 – Role identification](#stage-1--role-identification)
+  - [Stage 2 – Wallet initialization and deployment](#stage-2--wallet-initialization-and-deployment)
+- [ITB Onboarding and Basic Conformance](#itb-onboarding-and-basic-conformance)
+  - [Stage 3 – ITB onboarding](#stage-3--itb-onboarding)
+  - [Stage 4. ITB Basic Conformance (CS-Basic)](#stage-4-itb-basic-conformance-cs-basic)
+- [Trust and Role-Specific Conformance](#trust-and-role-specific-conformance)
+  - [Stage 5 – WEBUILD Trust List Registration](#stage-5--webuild-trust-list-registration)
+    - [General procedure](#general-procedure)
+    - [Reference: Access / Registration Certificate registries](#reference-access--registration-certificate-registries)
+    - [5.1 Relying Party (Verifier)](#51-relying-party-verifier)
+    - [5.2 Issuer](#52-issuer)
+    - [5.2.5 Sectoral & bilateral EAAs for EUDI Wallets (e.g., SCA, PCF Auditors, DPC)](#525-sectoral--bilateral-eaas-for-eudi-wallets-eg-sca-pcf-auditors-dpc)
+    - [5.2.6 Issuer of other EUDI credentials (e.g., Employee, A1)](#526-issuer-of-other-eudi-credentials-eg-employee-a1)
+    - [5.2.7 Issuer of EBW credentials](#527-issuer-of-ebw-credentials)
+    - [5.3 Intermediary / Transit](#53-intermediary--transit)
+    - [5.4 Wallet Provider](#54-wallet-provider)
+    - [Holder role exception](#holder-role-exception)
+    - [Stage 5 checklist](#stage-5-checklist)
+  - [Stage 6 – Trust conformance (CS-Trust)](#stage-6--trust-conformance-cs-trust)
+  - [Stage 7 – Sectorial-specific conformance (use-case-dependent)](#stage-7--sectorial-specific-conformance-use-case-dependent)
+- [Prerequisites Provisioning and MVP Execution](#prerequisites-provisioning-and-mvp-execution)
+  - [Stage 8 – Generic prerequisite provisioning guidance](#stage-8--generic-prerequisite-provisioning-guidance)
+  - [8.1 Credential selection and dependencies](#81-credential-selection-and-dependencies)
+    - [Credential dependency chain](#credential-dependency-chain)
+    - [Role-specific provisioning guidance](#role-specific-provisioning-guidance)
+    - [8.2.1 Personal Identification Data (PID)](#821-personal-identification-data-pid)
+    - [8.2.2 QEAA to EUDI Wallet](#822-qeaa-to-eudi-wallet)
+    - [8.2.3 EAA to EUDI Wallet](#823-eaa-to-eudi-wallet)
+    - [8.2.4 European Business Wallet Owner Identification Data (EBWOID)](#824-european-business-wallet-owner-identification-data-ebwoid)
+    - [8.2.5 European Union Company Credential (EUCC)](#825-european-union-company-credential-eucc)
+    - [8.2.6 QEAA for business wallet](#826-qeaa-for-business-wallet)
+    - [8.2.7 EAA for business wallet](#827-eaa-for-business-wallet)
+    - [8.2.8 Company Self-Attested Attestations (Self-EAA)](#828-company-self-attested-attestations-self-eaa)
+  - [Stage 9 – MVP interoperability execution](#stage-9--mvp-interoperability-execution)
+
 ## Identification and Wallet Setup
 
 ### Stage 1 – Role identification
