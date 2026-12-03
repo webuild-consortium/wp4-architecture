@@ -1,7 +1,7 @@
 # WE BUILD - Pre-flight Conformance Specification CS-019: Attestation Chaining
 
-Version 0.9.2 / Pre-flight\
-Date: 25 November 2026  
+Version 0.9.3 / Pre-flight\
+Date: 03 December 2026  
 
 **Authors / Contributors**: WP4 Architecture / Trust Infrastructure Group
 
@@ -57,7 +57,7 @@ This specification defines the technical and cryptographic requirements for impl
 - **Out of scope:**
   - EAA issuer key binding verification via an AuthZEN API call [https://github.com/webuild-consortium/wp4-architecture/blob/a40b3d13c5b87bda00aa36283229c73e17d40732/adr/eaa-key-binding-authzen.md](https://github.com/webuild-consortium/wp4-architecture/blob/a40b3d13c5b87bda00aa36283229c73e17d40732/adr/eaa-key-binding-authzen.md)
   - Formats other than SD-JWT VC (e.g., mdoc is out of scope for this pilot).
-  - The detailed, production-grade protocol implementations for external Qualified and Batch Timestamping (such as RFC 3161 or Merkle tree batching) are deferred to a separate specification. The pilot's native Wallet-Internal Timestamping is specified directly within this document.
+  - The detailed, production-grade protocol implementations for external Qualified and Batch Timestamping (such as RFC 3161 or Merkle tree batching) are deferred to a separate specification. 
   - Hierarchical Key Delegation for Key Rotation (as described in ADR-168 Section 2.3) is designated as an advanced extension and is out of scope for the initial pilot implementation. The core processing rules defined herein are designed to be fully extendable to support multi-level delegation chains in future revisions.
 
 ---
@@ -202,12 +202,12 @@ sequenceDiagram
 
 | ID | Requirement |
 | :--- | :--- |
-| **RP-TV-01** | Upon receiving a presented EAA, the Relying Party **MUST** check for the presence of the `atc` JOSE header parameter. If present, the RP **MUST** execute the attestation chaining verification flow. |
+| **RP-TV-01** | The RP MUST determine from the EAA's vct and its Attestation Rulebook whether attestation chaining applies. If chaining applies and the atc header parameter is absent, the RP MUST reject the EAA. If chaining does not apply, the RP MUST NOT use the atc chain to establish trust in the EAA. |
 | **RP-TV-02** | The RP **MUST** extract the EAA Provider's EBWOID from the `atc` array and extract the `cnf_signing` public key from that EBWOID's payload. |
 | **RP-TV-03** | The RP **MUST** validate the EAA's digital signature using the extracted `cnf_signing` public key. |
 | **RP-TV-04** | The RP **MUST** validate the EBWOID's signature and certificate chain, using the certificates in its `x5c` header, up to the trust anchor of the EBWOID Provider in the WE BUILD LoTL. The EBWOID Provider can be a QTSP or a public body. |
 | **RP-TV-05** | The RP **SHOULD** utilize a locally stored, cached copy of the TLoL (refreshed daily) as its default validation behavior. If a locally cached copy is unavailable, the RP **MAY** fall back to fetching the TLoL online in real-time. |
-| **RP-TV-08** | The RP **MUST** perform a standard, current revocation check on the EAA itself. |
+| **RP-TV-08** | If the presented EAA contains a `status` claim, the Relying Party **MUST** perform a standard, current revocation check on the EAA itself using the referenced Status List Token. To ensure compatibility with existing rulebooks during the pilot phase, the RP **MUST** support both: (a) the CS-010 format (`status_list` object with `uri` and `idx`), and (b) the legacy format (`status_list_credential` and `status_list_index`). If no `status` claim is present (indicating a non-revocable or short-lived credential), the RP **SHALL** skip the EAA revocation check.|
 | **RP-TV-10** | The RP **MUST** check the current status of the chained EBWOID using the Status List Token referenced in the EBWOID's status claim (CS-010 RP-RV-02, RP-RV-03). The RP **MUST** reject the EAA if the status is INVALID or cannot be obtained, whatever the EAA's `iat`. (Note: rejecting when the status is unobtainable is intentionally stricter than CS-010 RP-RV-05 for pilot testability). |
 | **RP-TV-11** | The RP **MUST** reject the EAA if the chained EBWOID has expired at the time of verification (`exp`, or `date_of_expiry`). |
 | **RP-TV-12** | The RP **MUST** verify that the chained credential's `vct` identifies it as an EBWOID, and **MUST** take the identity of the EAA Provider strictly from that EBWOID to prevent identity spoofing attacks. |
