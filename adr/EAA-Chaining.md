@@ -7,7 +7,7 @@
 
 **Obsoletes:** N/A
 
-## 1. Context and Problem Statement
+## Context and Problem Statement
 
 The European Business Wallet (EBW) ecosystem will consist of millions of legal entities acting as Electronic Attestation of Attributes (EAA) Providers. A fundamental challenge is establishing a scalable and secure method for these providers to prove their identity to relying parties (verifiers) who need to validate the authenticity of an EAA.
 
@@ -20,7 +20,7 @@ This Architectural Decision Record (ADR) defines a solution that is secure, scal
 *   **Long-Term Verifiability (Archival Support):** A verifier must be able to validate an EAA many years after its issuance, even if the original EAA Provider is offline or has ceased to exist. This necessitates a portable proof of identity that does not depend on a live connection to the issuer's domain.
 *   **Trust Anchored in eIDAS:** The identity claim of an EAA Provider must ultimately be verifiable against a legally recognized trust anchor, which is a credential issued by a QTSP (i.e., the EBWOID).
 
-## 2. The Architectural Decision: The Chaining Model
+## The Architectural Decision: The Chaining Model
 
 To meet these requirements, we will adopt a **"Chaining Model"**. This model embeds the necessary identity credentials directly within the header of each EAA, creating a self-contained, verifiable proof of the issuer's identity.
 
@@ -35,7 +35,7 @@ This decision entails the following architectural commitments:
     *   This self-issued attestation is signed by the primary `signing_key` from the EBWOID and includes the EBWOID in its own header.
     *   When issuing EAAs with the subordinate key, both the "Issuing Attestation" and the EBWOID are chained into the EAA header, creating a verifiable delegation chain.
 
-## 3. Foundational Principle: Long-Term Validation (LTV)
+## Foundational Principle: Long-Term Validation (LTV)
 
 A core principle underpinning this architecture is the requirement for **Point-in-Time Validation or Long-Term Validation (LTV)**. For any attestation, a verifier's wallet must be able to determine the validity of a credential and its signature chain *at the time the attestation was issued*, not at the current time.
 
@@ -43,7 +43,7 @@ This involves validating each credential in the chain (EAA, Issuing Attestation,
 
 The specific mechanisms to achieve LTV, including the use of trusted timestamps and embedded revocation proofs, will be detailed in a separate, forthcoming ADR dedicated to this topic.
 
-## 4. Consequences of the Decision
+## Consequences of the Decision
 
 ### What Becomes Easier or Possible?
 
