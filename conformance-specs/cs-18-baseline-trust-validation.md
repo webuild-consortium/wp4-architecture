@@ -1,7 +1,7 @@
 # WE BUILD - Pre-flight Conformance Specification CS-018: Baseline Trust Validation
 
 Version 1.0 / Pre-flight
-Date: 20 November 2026
+Date: 4 December 2026
 
 **Authors / Contributors**: WP4 Architecture / Trust Infrastructure Group
 
@@ -144,7 +144,7 @@ WE BUILD uses the trust model of the ARF [14] and the European Union list model,
 ```mermaid
 flowchart TB
     CFG["Validator configuration<br/>LoTL location + LoTL signer certificate"]
-    LOTL["WE BUILD LoTL<br/>(TS 119 602 JSON, JAdES / TS 119 612 XML, XAdES)"]
+    LOTL["WE BUILD LoTL<br/>(TS 119 602 JWS, JAdES / TS 119 612 XML, XAdES)"]
     CFG --> LOTL
     LOTL --> PID["PID Provider LoTE"]
     LOTL --> WP["Wallet Provider LoTE"]
@@ -194,7 +194,7 @@ Participating actors: Validator, LoTL operator, Trusted List Providers.
 
 1. The Validator is configured with the LoTL location and the LoTL signer certificate (§8.1).
 2. The Validator downloads the LoTL and validates its signature with the configured certificate. It checks that `NextUpdate` is in the future.
-3. For each pointer in the LoTL, the Validator downloads the trusted list. It validates the signature of the list with a certificate from the `ServiceDigitalIdentities` of that pointer, and it checks the list type and `NextUpdate`.
+3. For each pointer in the LoTL, the Validator downloads the trusted list. It validates the list signature against the certificates of that pointer (LST-TV-03), and checks the list type and `NextUpdate`.
 4. The Validator builds an index of trust anchors by service type. An entity that is no longer in a list, or whose service has a status that is not accepted (LST-TV-08), gives no trust anchor.
 5. The Validator caches the result and refreshes it before `NextUpdate`, and preferably at least once every 24 hours (LST-TV-07).
 
@@ -239,7 +239,7 @@ Participating actors: Credential Issuer, Wallet Unit. Steps 1 to 4 apply to an E
 
 1. The Wallet Unit obtains the Credential Issuer metadata as defined in CS-001 [1].
 2. The Wallet Unit validates the signature of the metadata with the key of the Credential Issuer's WRPAC, and validates the WRPAC as in §6.2 step 3 ([14] ISSU_24, ISSU_34). Metadata that is not signed fails this step.
-3. Where `issuer_info` in the metadata contains a WRPRC (optional\*), the Wallet Unit validates it as in §6.2 step 4, and checks that the WRPRC entitles the Credential Issuer to issue the offered credential type ([14] ISSU_24a, ISSU_34a, RPRC_22a, RPRC_23; [31] clause 4.2.3). Metadata without a WRPRC does not fail this step, unless the Rulebook of the credential type requires a WRPRC at issuance (§7.3).
+3. Where `issuer_info` in the metadata contains a WRPRC (optional\*), the Wallet Unit validates it as in §6.2 step 4, and checks that the WRPRC entitles the Credential Issuer to issue the offered credential type (WU-TV-16; [14] ISSU_24a, ISSU_34a, RPRC_22a, RPRC_23; [31] clause 4.2.3). Metadata without a WRPRC does not fail this step (§7.3).
 4. If step 2 or step 3 fails, the Wallet Unit informs the User and does not request issuance (UP-TV-11, UP-TV-17).
 5. After issuance, the Wallet Unit validates the received credential as in §6.4 steps 2 to 4 before it stores it (WU-TV-17). This specification does not require a status check of a new credential. For a non-qualified EAA, the Wallet Unit does this only where it has the trust anchors (UP-TV-16).
 
@@ -276,8 +276,8 @@ These requirements apply to every Validator.
 | ID | Requirement | Reference |
 |----|-------------|-----------|
 | LST-TV-01 | The Validator MUST be configured with the location of the WE BUILD LoTL and with the LoTL signer certificate (§8.1), and MUST take every trust anchor for the checks in this specification from the lists that the LoTL points to, and only from those, except the trust anchors of a non-qualified EAA whose Rulebook defines a mechanism outside the LoTL (§5.2). | [14] RPA_04, RPRC_02a, ISSU_10b, OIA_15, OIA_15b, ARB_26; [25] GPR-4.0-02 |
-| LST-TV-02 | The Validator MUST validate the signature of the LoTL with the configured LoTL signer certificate: compact JAdES Baseline B for the JSON LoTL, enveloped XAdES Baseline B for the XML LoTL. The Validator MUST NOT use a LoTL whose signature does not validate. | [23] clause 6.8, [24] clause 5.7.1, [25] PRO-4.1.4-07 |
-| LST-TV-03 | The Validator MUST validate the signature of each trusted list with a certificate taken from the `ServiceDigitalIdentities` of the LoTL pointer to that list, and MUST NOT use a list whose signature does not validate. | [23] clause 6.3.13, [24] clause 5.3.13 |
+| LST-TV-02 | The Validator MUST validate the signature of the LoTL with the configured LoTL signer certificate: compact JAdES Baseline B for the JWS LoTL, enveloped XAdES Baseline B for the XML LoTL (§8.1). The Validator MUST NOT use a LoTL whose signature does not validate. | [11] §8.1, §8.2, [23] clause 6.8, [24] clause 5.7.1, [25] PRO-4.1.4-07 |
+| LST-TV-03 | The Validator MUST validate the signature of each trusted list, and MUST trust the signer only through the LoTL pointer that led to that list: the signer certificate is one of the `ServiceDigitalIdentities` of that pointer, or chains to one of them [21]. The Validator MUST NOT use a list that fails these checks. | [11] §3.6.1, §8.1, [23] clause 6.3.13, [24] clause 5.3.13 |
 | LST-TV-04 | The Validator MUST check that the list type of each trusted list (`LoTEType` or `TSLType`) is the type given for that list in §8.2, and MUST use the service entries of a list only for the checks that §5.2 assigns to that list type. | [23] Annexes D to H, [24] clause 5.3.3 |
 | LST-TV-05 | The Validator MUST NOT use a LoTL or a trusted list whose `NextUpdate` is in the past. | [23] clause 6.3.15, [24] clause 5.3.15 |
 | LST-TV-06 | The Validator MUST NOT use a trusted list that contains a critical extension that the Validator does not process. | [23] clause 6.3.17 |
@@ -298,14 +298,15 @@ These requirements apply to every Validator, for every certificate path in this 
 | CRT-TV-05 | The Validator SHOULD prefer a cached CRL to an OCSP request when both are available, so that the operator of the OCSP responder, which is normally the Certificate Authority that issued the certificate, does not see which certificate is checked and when. A cached CRL MAY be used until its `nextUpdate`. | [15] clause 6.6.3.2 |
 | CRT-TV-06 | The Validator MUST check that the end-entity certificate has the `digitalSignature` key usage, and MUST validate the signature of the signed object with the public key of that certificate. | [27] PID-4.4.1-01, [26] |
 | CRT-TV-07 | The Validator MUST support ECDSA with P-256 and SHA-256 (ES256) for certificates and for signed objects. | [2], [12], [17] |
+| CRT-TV-08 | Where the trust anchor comes from a trusted list, the Validator MUST take it from a service entry that matches the end-entity certificate: the service type is the one in §5.2, and either the path of CRT-TV-01 ends at the `ServiceDigitalIdentity` of the entry, or that identity is the end-entity certificate itself (same public key and subject name). This entry identifies the trusted entity for SL-TV-02 (c) and the Wallet Solution for ISS-TV-01. If entries of more than one trusted entity match, the Validator MUST reject the certificate. | [11] §10, [12], [25] PRO-4.3.4-03, PRO-4.3.4-11 |
 
 ## 7.3 Wallet Unit Requirements
 
 WU-TV-01 to WU-TV-16 apply only to an EUDI Wallet Unit (§2). WU-TV-17 applies to every Wallet Unit.
 
-> **\* Note on the WRPRC:** The Wallet Unit duty to authenticate and validate the WRPRC applies only from 11 August 2028 ([33] Article 3(4) and Article 8). The ARF defers RPRC_17 at presentation, and ISSU_24a, ISSU_34a, RPRC_22a and RPRC_23 at issuance, in the same way [14]. WE BUILD applies these checks before that date, as a profile choice:
+> **\* Note on the WRPRC:** The Wallet Unit duty to authenticate and validate the WRPRC applies only from 11 August 2028 ([33] Article 3(4) and Article 8). The ARF defers RPRC_17 at presentation, and ISSU_24a, ISSU_24b, ISSU_34a, ISSU_34b, RPRC_22a and RPRC_23 at issuance, in the same way [14]. WE BUILD applies these checks before that date, as a profile choice:
 > * At presentation, the WRPRC is mandatory. CS-002 [2] requires the Relying Party to send its WRPRC in `verifier_info` in every request, and each registered Service receives a WRPRC ([14] Reg_10c). The Wallet Unit MUST validate it as defined in WU-TV-08 to WU-TV-14, and MUST apply the results in §7.7. A request without a WRPRC gives UP-TV-18.
-> * At issuance, the WRPRC is optional\*, unless the Rulebook of the credential type requires it (§9 item 13). Where a WRPRC is present, the Wallet Unit MUST validate it as defined in WU-TV-16, and MUST apply the results in §7.7. Where no WRPRC is present and the Rulebook does not require one, the absence is not a failure.
+> * At issuance, the WRPRC is optional\*. Where it is present, the Wallet Unit MUST validate it as defined in WU-TV-16 and MUST apply the results in §7.7. Its absence is not a failure (§9 item 13).
 >
 > The WRPAC requirements WU-TV-01 to WU-TV-04, WU-TV-06, WU-TV-07 and WU-TV-15 have no such delay and apply now. WU-TV-05 (SCT check) is a recommendation until the Certificate Transparency logs for WE BUILD WRPACs are published (§9 item 8).
 
@@ -338,7 +339,7 @@ WU-TV-01 to WU-TV-16 apply only to an EUDI Wallet Unit (§2). WU-TV-17 applies t
 | ID | Requirement | Reference |
 |----|-------------|-----------|
 | WU-TV-15 | Before it requests issuance, the Wallet Unit MUST obtain signed Credential Issuer metadata, MUST validate the signature with the first certificate in its `x5c` header, and MUST validate that certificate as a WRPAC as defined in WU-TV-04 and WU-TV-05. | [14] ISSU_22, ISSU_24, ISSU_32, ISSU_34, [17] clause 4.1, [31] ISS-MDATA-4.2.1-01 |
-| WU-TV-16 | Where `issuer_info` in the Credential Issuer metadata contains a WRPRC (optional\*), the Wallet Unit MUST validate it before it requests issuance, as defined in WU-TV-09 to WU-TV-12, and MUST check that it contains `provides_attestations` and that `provides_attestations` contains the credential type that the Wallet Unit is about to request. Where the Rulebook of the credential type requires a WRPRC at issuance, the Wallet Unit MUST NOT request issuance without a WRPRC that passes these checks. | [14] ISSU_24a, ISSU_34a, RPRC_22a, RPRC_23, [31] ISS-MDATA-REG_CERT-4.2.3-04, [33] Article 3(4), Article 8 |
+| WU-TV-16 | Where `issuer_info` in the Credential Issuer metadata contains a WRPRC (optional\*), the Wallet Unit MUST validate it before it requests issuance, as defined in WU-TV-09 to WU-TV-12. It MUST also check that `entitlements` has the entitlement for the Provider category of the credential type (RP-TV-01, §8.5), and that `provides_attestations` lists the credential type that the Wallet Unit is about to request. | [10] §3.5.3, [14] ISSU_24a, ISSU_24b, ISSU_34a, ISSU_34b, RPRC_22a, RPRC_23, [28] GEN-5.2.4-03, Annex A.2, [31] ISS-MDATA-REG_CERT-4.2.3-04, [33] Article 3(4), Article 8 |
 | WU-TV-17 | Before it stores a received credential, the Wallet Unit MUST validate its signing certificate as defined in RP-TV-01 to RP-TV-04. For a non-qualified EAA, this applies only where the Wallet Unit has the trust anchors from the Rulebook of the credential type (§5.2). | [14] ISSU_07 to ISSU_10, [1] |
 
 ## 7.4 Relying Party Requirements
@@ -350,7 +351,7 @@ RP-TV-01 to RP-TV-04 also apply to the Wallet Unit, for WU-TV-17. RP-TV-05 does 
 | RP-TV-01 | The Relying Party MUST determine the expected Provider category of a credential (PID, QEAA, PuB-EAA or non-qualified EAA) from its credential type (`vct` or `doctype`) and the Rulebook of that type, and MUST NOT determine it only from the certificate or from claims in the credential. | [14] OIA_12 to OIA_15 |
 | RP-TV-02 | The Relying Party MUST take the signing certificate from the `x5c` header of the SD-JWT VC Issuer-signed JWT, or from the `x5chain` header of the mdoc `issuerAuth`, and MUST validate the credential signature with it. | [17] clause 6.1.1, [19] clause 2.5, [20] |
 | RP-TV-03 | The Relying Party MUST validate the path of the signing certificate as defined in §7.2 to a trust anchor for the expected category in §5.2, and only for that category. For a non-qualified EAA, the trust anchors are those of the mechanism in the Rulebook of the credential type. | [14] OIA_12 to OIA_15, ISSU_07 to ISSU_10 |
-| RP-TV-04 | The Relying Party MUST check the certificate content for the expected category in §8.4. A PID signing certificate MUST have the QcType `id-etsi-qct-pid`, and a PuB-EAA signing certificate MUST have the `id-etsi-qcs-QcPSB` statement. | [27] PID-4.5-01, PSB-8.3-01 |
+| RP-TV-04 | The Relying Party MUST check the certificate content for the expected category in §8.4. A PID signing certificate MUST have the QcType `id-etsi-qct-pid`, and a PuB-EAA signing certificate MUST have the `id-etsi-qcs-QcPSB` statement. For the qualified status of a QEAA, see §9 item 15. | [25] clause 4.12, [27] PID-4.5-01, PSB-8.3-01 |
 | RP-TV-05 | Where a credential has a `status` claim, the Relying Party MUST validate the signer of the Status List Token as defined in §7.6 before it uses the status. | [6] RP-RV-02, [17] clause 6.1 |
 
 ## 7.5 Credential Issuer Requirements
@@ -359,9 +360,9 @@ RP-TV-01 to RP-TV-04 also apply to the Wallet Unit, for WU-TV-17. RP-TV-05 does 
 
 | ID | Requirement | Reference |
 |----|-------------|-----------|
-| ISS-TV-01 | The Credential Issuer MUST validate the signing certificate of the WIA and of the KA from their `x5c` header, as defined in §7.2, to a trust anchor of the Wallet Provider LoTE, service type `WalletSolution/Issuance`. | [1], [3], [4], [14] ISSU_19, ISSU_21, ISSU_28, ISSU_30 |
+| ISS-TV-01 | The Credential Issuer MUST validate the signing certificate of the WIA and of the KA from their `x5c` header, as defined in §7.2, to a trust anchor of the Wallet Provider LoTE, service type `WalletSolution/Issuance`. Each Wallet Solution has its own service entry and certificate [12], so the entry that matches (CRT-TV-08) shows which Wallet Solution signed. The Credential Issuer SHOULD check that the WIA `wallet_name` is a `ServiceName` of that entry. | [1], [3], [4], [12], [14] ISSU_19, ISSU_21, ISSU_28, ISSU_30, [23] Annex E |
 | ISS-TV-02 | The Credential Issuer MUST check that the WIA and KA signing certificate has the QcType `id-etsi-qct-wal`. | [27] WAL-5.2-01 |
-| ISS-TV-03 | Where the WIA or KA has a `status` claim, the Credential Issuer MUST validate the signer of the Status List Token as defined in §7.6. | [3], [14] ISSU_30a |
+| ISS-TV-03 | Where the WIA has a `client_status.status` claim or the KA has a `key_storage_status.status` claim (CS-004 [3]), the Credential Issuer MUST validate the signer of the Status List Token as defined in §7.6. | [3], [12], [14] ISSU_30a |
 
 **As the producer of signed objects**
 
@@ -401,13 +402,13 @@ The table defines the result of each failed or incomplete check. It uses only th
 * **Risk decision** means that the Relying Party or the Credential Issuer applies its documented acceptance policy ([6] RP-RV-05).
 * **Continue** means that the condition is not a failure, and the Validator continues with the other checks.
 
-UP-TV-03, UP-TV-04 and UP-TV-05 give the general result for a certificate path. Where another row gives a result for a specific object and condition, that result replaces the general result for that object and condition. At presentation, a missing WRPRC is a failure (UP-TV-18). At issuance, a missing WRPRC is a failure only where the Rulebook of the credential type requires a WRPRC (optional\*, §7.3, UP-TV-17).
+UP-TV-03, UP-TV-04 and UP-TV-05 give the general result for a certificate path. Where another row gives a result for a specific object and condition, that result replaces the general result for that object and condition. At presentation, a missing WRPRC is a failure (UP-TV-18). At issuance, a missing WRPRC is not a failure (optional\*, §7.3).
 
 | ID | Condition | Wallet Unit | Relying Party | Credential Issuer | Reference |
 |----|-----------|-------------|---------------|-------------------|-----------|
 | UP-TV-01 | LoTL or list signature does not validate, wrong list type, unknown critical extension | Keep the last valid cached list until its `NextUpdate`; then Reject the checks that depend on it | as Wallet Unit | as Wallet Unit | LST-TV-02 to -06 |
 | UP-TV-02 | `NextUpdate` of a cached list has passed and no new list is available | Reject the checks that depend on it | as Wallet Unit | as Wallet Unit | LST-TV-05 |
-| UP-TV-03 | No path to a trust anchor of the right list, certificate expired, wrong key usage, signature does not validate | Reject | Reject | Reject | CRT-TV-01 to -06 |
+| UP-TV-03 | No path to a trust anchor of the right list, certificate expired, wrong key usage, signature does not validate, or the certificate matches service entries of more than one trusted entity | Reject | Reject | Reject | CRT-TV-01 to -06, CRT-TV-08 |
 | UP-TV-04 | A certificate in the path is revoked | Reject | Reject | Reject | CRT-TV-04 |
 | UP-TV-05 | Revocation status of a certificate cannot be obtained (CRL and OCSP not reachable, no valid cached CRL) | Warn | Risk decision | Risk decision | CRT-TV-04, [15] clause 6.6.3.2 |
 | UP-TV-06 | `client_id` does not match the WRPAC, Request Object or `readerAuth` signature does not validate | Reject | not applicable | not applicable | WU-TV-02, WU-TV-03 |
@@ -421,21 +422,23 @@ UP-TV-03, UP-TV-04 and UP-TV-05 give the general result for a certificate path. 
 | UP-TV-14 | Status is INVALID | Inform the User. For a WRPRC, UP-TV-08 (presentation) or UP-TV-17 (issuance) applies. | Reject | Reject | [6] RP-RV-03 |
 | UP-TV-15 | WIA or KA signing certificate fails ISS-TV-01 or ISS-TV-02 | not applicable | not applicable | Reject | [14] ISSU_19, ISSU_28 |
 | UP-TV-16 | The credential is a non-qualified EAA, and the Validator has no trust anchors for it from the Rulebook of the credential type | Continue, and store the credential without the check of WU-TV-17 | Reject | not applicable | [14] ISSU_10, OIA_15 |
-| UP-TV-17 | The WRPRC in `issuer_info` fails WU-TV-16, including a WRPRC without `provides_attestations` or without the requested credential type, or the Rulebook of the credential type requires a WRPRC and `issuer_info` has none | Inform the User, and do not request issuance | not applicable | not applicable | [14] RPRC_22a, RPRC_23 |
+| UP-TV-17 | The WRPRC in `issuer_info` fails WU-TV-16, for example because it lacks the entitlement for the Provider category or does not list the requested credential type | Inform the User, and do not request issuance | not applicable | not applicable | [14] ISSU_24a, ISSU_34a, RPRC_22a, RPRC_23 |
 | UP-TV-18 | The request at presentation has no WRPRC (WU-TV-08) | Warn, and treat the WRPRC as absent (WU-TV-13 does not apply) | not applicable | not applicable | [2], [14] RPRC_17, Reg_10c |
 
 # 8. Interface Definitions
 
 ## 8.1 WE BUILD List of Trusted Lists
 
-The WP4 Trust Group publishes the LoTL in two forms [13]:
+The WP4 Trust Group publishes the LoTL in two forms [11], [13]:
 
 | Form | Location | Data model | Signature |
 |------|----------|------------|-----------|
-| JSON | `https://webuild-consortium.github.io/wp4-trust-group/list_of_trusted_lists.json` | ETSI TS 119 602 [23], `LoTEType` `http://uri.etsi.org/19602/LoTLType/EUListOfTrustedLists` | Compact JAdES Baseline B; `alg`, `x5c` and `iat` in the protected header |
+| JWS | `https://webuild-consortium.github.io/wp4-trust-group/list_of_trusted_lists.jws` | ETSI TS 119 602 [23] as the attached payload, `LoTEType` `http://uri.etsi.org/19602/LoTLType/EUListOfTrustedLists` | Compact JAdES Baseline B; `alg`, `x5c` and `iat` in the protected header |
 | XML | `https://webuild-consortium.github.io/wp4-trust-group/list_of_trusted_lists.xml` | ETSI TS 119 612 [24], `TSLType` `http://uri.etsi.org/TrstSvc/TrustedList/TSLType/EUlistofthelists` | Enveloped XAdES Baseline B |
 
-The LoTL signer certificate is published by the WP4 Trust Group with the LoTL [13]. A Validator obtains it out of band and configures it as its root of trust (LST-TV-01). Each pointer in the LoTL gives the list location, the list type, the MIME type (`application/json` or `application/xml` for a LoTE, `application/vnd.etsi.tsl+xml` for a TL) and the certificates that sign the list.
+A third file, `list_of_trusted_lists.json`, is kept for existing consumers. Its top-level `signature` member is outside the TS 119 602 schema, so this specification does not use it ([11] §8.1).
+
+The LoTL signer certificate, its public key and its SHA-256 fingerprint are published with the LoTL [13]. A Validator checks the fingerprint out of band before it configures the certificate as its root of trust (LST-TV-01). Each pointer in the LoTL (`OtherLoTEPointer` in JWS, `OtherTSLPointer` in XML) gives the list location, the list type, the MIME type (`application/json` or `application/xml` for a LoTE, `application/vnd.etsi.tsl+xml` for a TL) and the certificates that sign the list ([11] §3.6.1). For example, the PID Provider LoTE is validated with the certificates of the pointer whose list type is `http://uri.etsi.org/19602/LoTEType/EUPIDProvidersList` (LST-TV-03).
 
 ## 8.2 List Types and Service Types
 
@@ -574,7 +577,14 @@ A WRPRC issued to a Credential Issuer has the same header and common members. In
 }
 ```
 
-In this example, WU-TV-12 compares `sub` with the `organizationIdentifier` of the Credential Issuer's WRPAC, and WU-TV-16 checks that the offered credential type `urn:example:diploma:1` is in `provides_attestations`.
+In this example, WU-TV-12 compares `sub` with the `organizationIdentifier` of the Credential Issuer's WRPAC, and WU-TV-16 checks the `QEAA_Provider` entitlement and that `urn:example:diploma:1` is in `provides_attestations`. WU-TV-16 expects this entitlement for each Provider category ([10] §3.5.3, [28] Annex A.2):
+
+| Provider category | Entitlement in `entitlements` |
+|-------------------|-------------------------------|
+| PID | `https://uri.etsi.org/19475/Entitlement/PID_Provider` |
+| QEAA | `https://uri.etsi.org/19475/Entitlement/QEAA_Provider` |
+| PuB-EAA | `https://uri.etsi.org/19475/Entitlement/PUB_EAA_Provider` |
+| Non-qualified EAA | `https://uri.etsi.org/19475/Entitlement/Non_Q_EAA_Provider` |
 
 ## 8.6 Status List Token Header
 
@@ -609,8 +619,9 @@ In line with the pre-flight process [7], the following topics are deliberately l
 10. **Revocation check privacy.** An OCSP request shows the operator of the OCSP responder which certificate a Validator checks, and when. This operator is normally the Certificate Authority that issued the certificate. CRT-TV-05 prefers cached CRLs. Report on CRL sizes and on the use of OCSP stapling where a transport allows it.
 11. **Historical validation.** LST-TV-09 evaluates trust at the current time. Validation at a past point in time (for example for archived evidence) needs time-stamping and historical list data, and is under discussion in the EAA Provider support group.
 12. **Service identifier encoding.** The ARF requires the same Service identifier in the WRPAC and in the WRPRC, and a Service trade name in the WRPAC ([14] Reg_33, Reg_34, RPRC_07a, RPRC_17a). ETSI TS 119 411-8 [26] and ETSI TS 119 475 [28] do not define a field for them. The WRPAC `commonName` is a trade name or a service name ([26] GEN-6.1.1-04), and the Organizational Unit separates instances of the same organisation ([26] GEN-6.6.1-08). CS-006 [36] puts the `instanceId` in the Organizational Unit, which identifies a Relying Party Instance and not a Service. Until CS-006 defines the encoding, WU-TV-12 compares the Service identifier only where both certificates carry it, and WU-TV-07 shows the `commonName`. The same gap applies to the intermediary association in CS-013 [37] §8.3. The encoding is open since WP4 Trust Group pull request #135, and is one of the ARF 3.0 points in issue #292. Report which encoding implementers propose, for example a URI in the Subject Alternative Name.
-13. **WRPRC at issuance.** The WRPRC is optional at issuance, unless the Rulebook of the credential type requires it, in the same way as the Rulebook selects the trust anchor mechanism for a non-qualified EAA. CS-001 [1] does not yet ask Credential Issuers for a WRPRC. Report which use cases need the WRPRC at issuance (for example BUC6), so that their Rulebooks and CS-001 can follow.
+13. **WRPRC at issuance.** The WRPRC is optional at issuance. Where a Rulebook requires one, the Credential Issuer includes it (ISS-TV-08), but no Rulebook or catalogue says so in a machine-readable form, so the Wallet Unit validates a WRPRC only when it is present (WU-TV-16). The WP4 Trust Group lets the Wallet Unit query the Registrar when the metadata has no WRPRC [9], [10]. That follows the ARF 2.8 text of ISSU_24a and ISSU_34a; ARF 3.0 [14] drops the query, and from 11 August 2028 RPRC_22a stops issuance without a WRPRC. CS-001 [1] does not yet ask Credential Issuers for a WRPRC. Report which use cases need it at issuance (for example BUC6), and whether they need a Rulebook field or the Registrar query.
 14. **Issuance to a European Business Wallet.** The WRPAC and WRPRC requirements at issuance (WU-TV-15, WU-TV-16, ISS-TV-07, ISS-TV-08) apply only to issuance to an EUDI Wallet Unit (§2). CS-001 [1] (pull request #379) and the EBWOID-based model for EAA Providers must use the same scope. Report how an EBW authenticates a Credential Issuer, and how an EBW that issues an EAA to another EBW authenticates itself, without a WRPAC.
+15. **Qualified status of a QEAA.** RP-TV-03 and RP-TV-04 check the `Svctype/EAA/Q` trust anchor and the `QcCompliance` statement, but not the full procedure of [25] clause 4.12, which the WP4 Trust Group refers to ([11] §10). That procedure looks for the URN `urn:etsi:eaa:eu:qualified` in the attestation ([25] PRO-4.12.4-03; V1.4.1 renames it `urn:etsi:esi:eaa:eu:qualified`), and it judges the status at the time of issuance, while LST-TV-09 uses the current time. Clause 4.4 does not apply, because it needs the national trusted lists for qualified certificates, which the WE BUILD LoTL does not include. Report whether WE BUILD QEAAs carry the URN.
 
 # 10. Conformance
 
@@ -634,11 +645,11 @@ Conformance testing for this pre-flight specification will be defined as part of
 | [6] | WE BUILD (2026) Pre-flight Conformance Specification CS-010: Attestation Revocation Mechanism. Available at: [cs-10-revocation-mechanism.md](cs-10-revocation-mechanism.md) |
 | [7] | WE BUILD (2026) ADR: Pre-flight CS. Available at: [pre-flight CS ADR](../adr/pre-flight-CS.md) |
 | [8] | WE BUILD (2026) ADR: Trusted Lists. Available at: [../adr/trusted-lists.md](../adr/trusted-lists.md) |
-| [9] | WE BUILD WP4 Trust Group (2026) Base: Trust Evaluation in the EUDI Wallet Ecosystem, and the trust evaluation use cases. Available at: https://github.com/webuild-consortium/wp4-trust-group/tree/040e97f363db1645e1379444b08d440bc2cf5db1/task1-use-cases/subtask1-2-trust-registry (Accessed: 16 October 2026). |
-| [10] | WE BUILD WP4 Trust Group (2026) EUDI Wallet Trust and Entitlement Discovery. Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/040e97f363db1645e1379444b08d440bc2cf5db1/task2-trust-framework/eudi-wallet-trust-and-entitlement-discovery.md (Accessed: 16 October 2026). |
-| [11] | WE BUILD WP4 Trust Group (2026) ETSI Trusted Lists Implementation Profile. Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/040e97f363db1645e1379444b08d440bc2cf5db1/task3-x509-pki-etsi/etsi_trusted_lists_implementation_profile.md (Accessed: 16 October 2026). |
-| [12] | WE BUILD WP4 Trust Group (2026) Certificate Profiles for PID, Wallet, EAA, QEAA and PuB-EAA Providers (ETSI TS 119 412-6). Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/040e97f363db1645e1379444b08d440bc2cf5db1/task3-x509-pki-etsi/certificate-profiles-pid-wallet-eaa-qeaa-psbeaa-providers-etsi-ts-119-412-6.md (Accessed: 16 October 2026). |
-| [13] | WE BUILD WP4 Trust Group (2026) LoTL Automation and TL Integration, and the published WE BUILD List of Trusted Lists. Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/040e97f363db1645e1379444b08d440bc2cf5db1/task4-trust-infrastructure-api/lotl-automation-and-tl-integration.md (Accessed: 16 October 2026). |
+| [9] | WE BUILD WP4 Trust Group (2026) Base: Trust Evaluation in the EUDI Wallet Ecosystem, and the trust evaluation use cases. Available at: https://github.com/webuild-consortium/wp4-trust-group/tree/df47236dc5f0304e429eedb47e11d892d023d83c/task1-use-cases/subtask1-2-trust-registry (Accessed: 4 December 2026). Cited passage: [UC-TE-02, lines 28 to 31](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task1-use-cases/subtask1-2-trust-registry/wallet-unit-evaluates-credential-issuer.md?plain=1#L28-L31) (Registrar query at issuance). |
+| [10] | WE BUILD WP4 Trust Group (2026) EUDI Wallet Trust and Entitlement Discovery. Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task2-trust-framework/eudi-wallet-trust-and-entitlement-discovery.md (Accessed: 4 December 2026). Cited passages: [§3.5.3, lines 549 to 560](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task2-trust-framework/eudi-wallet-trust-and-entitlement-discovery.md?plain=1#L549-L560) (entitlement for each Provider category); [line 261](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task2-trust-framework/eudi-wallet-trust-and-entitlement-discovery.md?plain=1#L261) (Registry API for issuer checks). |
+| [11] | WE BUILD WP4 Trust Group (2026) ETSI Trusted Lists Implementation Profile. Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/etsi_trusted_lists_implementation_profile.md (Accessed: 4 December 2026). Cited passages: [line 8](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/etsi_trusted_lists_implementation_profile.md?plain=1#L8) (ETSI TS 119 615 version); [§3.6.1, lines 247 to 261](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/etsi_trusted_lists_implementation_profile.md?plain=1#L247-L261) (LoTL pointers); [§7.3.1, lines 763 to 775](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/etsi_trusted_lists_implementation_profile.md?plain=1#L763-L775) (national EAA and QEAA lists); [§8.1, lines 837 to 861](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/etsi_trusted_lists_implementation_profile.md?plain=1#L837-L861) (JWS LoTL and list signer path); [§8.2, lines 863 to 893](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/etsi_trusted_lists_implementation_profile.md?plain=1#L863-L893) (XAdES); [§10, line 974](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/etsi_trusted_lists_implementation_profile.md?plain=1#L974) (ETSI TS 119 615 procedures). |
+| [12] | WE BUILD WP4 Trust Group (2026) Certificate Profiles for PID, Wallet, EAA, QEAA and PuB-EAA Providers (ETSI TS 119 412-6). Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/certificate-profiles-pid-wallet-eaa-qeaa-psbeaa-providers-etsi-ts-119-412-6.md (Accessed: 4 December 2026). Cited passages: [line 9](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/certificate-profiles-pid-wallet-eaa-qeaa-psbeaa-providers-etsi-ts-119-412-6.md?plain=1#L9) (trust anchor from the service entry); [lines 19 to 22](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/certificate-profiles-pid-wallet-eaa-qeaa-psbeaa-providers-etsi-ts-119-412-6.md?plain=1#L19-L22) (P-256 and ES256); [line 72](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/certificate-profiles-pid-wallet-eaa-qeaa-psbeaa-providers-etsi-ts-119-412-6.md?plain=1#L72) (one certificate for each Wallet Solution); [line 74](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/certificate-profiles-pid-wallet-eaa-qeaa-psbeaa-providers-etsi-ts-119-412-6.md?plain=1#L74) (WIA and KA status lists); [line 93](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task3-x509-pki-etsi/certificate-profiles-pid-wallet-eaa-qeaa-psbeaa-providers-etsi-ts-119-412-6.md?plain=1#L93) (EAA and QEAA status lists). |
+| [13] | WE BUILD WP4 Trust Group (2026) LoTL Automation and TL Integration, and the published WE BUILD List of Trusted Lists. Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task4-trust-infrastructure-api/lotl-automation-and-tl-integration.md (Accessed: 4 December 2026). Cited passage: [line 399](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task4-trust-infrastructure-api/lotl-automation-and-tl-integration.md?plain=1#L399) (LoTL signer certificate and fingerprint). |
 | [14] | European Commission (2026) EUDI Wallet Architecture and Reference Framework v3.0.0, Annex 2: High-Level Requirements (Topics 1, 6, 7, 10, 12, 27, 31, 44, 55). Available at: https://eu-digital-identity-wallet.github.io/eudi-doc-architecture-and-reference-framework/3.0.0/annexes/annex-2/annex-2.02-high-level-requirements-by-topic/ (Accessed: 16 October 2026). Requirements are cited by their legacy identifiers. |
 | [15] | European Commission (2026) EUDI Wallet Architecture and Reference Framework v3.0.0, Chapter 6: Trust Model, sections 6.6.2 and 6.6.3. Available at: https://eu-digital-identity-wallet.github.io/eudi-doc-architecture-and-reference-framework/3.0.0/main/06-trust-model/ (Accessed: 16 October 2026). |
 | [16] | OpenID Foundation (2025) OpenID for Verifiable Presentations 1.0, 9 July. Available at: https://openid.net/specs/openid-4-verifiable-presentations-1_0-final.html (Accessed: 16 October 2026). |
@@ -650,7 +661,7 @@ Conformance testing for this pre-flight specification will be defined as part of
 | [22] | IETF (2013) RFC 6960: X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP. Available at: https://www.rfc-editor.org/rfc/rfc6960 (Accessed: 16 October 2026). |
 | [23] | ETSI (2025) ETSI TS 119 602 V1.1.1: Electronic Signatures and Trust Infrastructures (ESI); Lists of trusted entities; Data model. Available at: https://www.etsi.org/deliver/etsi_ts/119600_119699/119602/01.01.01_60/ts_119602v010101p.pdf (Accessed: 16 October 2026). |
 | [24] | ETSI (2025) ETSI TS 119 612 V2.4.1: Electronic Signatures and Trust Infrastructures (ESI); Trusted Lists. Available at: https://www.etsi.org/deliver/etsi_ts/119600_119699/119612/02.04.01_60/ts_119612v020401p.pdf (Accessed: 16 October 2026). |
-| [25] | ETSI (2026) ETSI TS 119 615 V1.4.1: Electronic Signatures and Trust Infrastructures (ESI); Trusted lists; Procedures for using and interpreting European Union Member States national trusted lists. Available at: https://www.etsi.org/deliver/etsi_ts/119600_119699/119615/01.04.01_60/ts_119615v010401p.pdf (Accessed: 16 October 2026). |
+| [25] | ETSI (2026) ETSI TS 119 615 V1.3.1: Electronic Signatures and Trust Infrastructures (ESI); Trusted lists; Procedures for using and interpreting European Union Member States national trusted lists. Available at: https://www.etsi.org/deliver/etsi_ts/119600_119699/119615/01.03.01_60/ts_119615v010301p.pdf (Accessed: 4 December 2026). The WP4 Trust Group uses the same version [11]. |
 | [26] | ETSI (2025) ETSI TS 119 411-8 V1.1.1: Electronic Signatures and Trust Infrastructures (ESI); Policy and security requirements for Trust Service Providers issuing certificates; Part 8: Access Certificate Policy for EUDI Wallet Relying Parties. Available at: https://www.etsi.org/deliver/etsi_ts/119400_119499/11941108/01.01.01_60/ts_11941108v010101p.pdf (Accessed: 16 October 2026). |
 | [27] | ETSI (2026) ETSI TS 119 412-6 V1.2.1: Electronic Signatures and Trust Infrastructures (ESI); Certificate Profiles; Part 6: Certificate profile requirements for PID, Wallet, EAA, QEAA, and PSBEAA providers. Available at: https://www.etsi.org/deliver/etsi_ts/119400_119499/11941206/01.02.01_60/ts_11941206v010201p.pdf (Accessed: 16 October 2026). |
 | [28] | ETSI (2026) ETSI TS 119 475 V1.2.1: Electronic Signatures and Trust Infrastructures (ESI); Relying party attributes supporting EUDI Wallet user's authorization decisions. Available at: https://www.etsi.org/deliver/etsi_ts/119400_119499/119475/01.02.01_60/ts_119475v010201p.pdf (Accessed: 16 October 2026). |
@@ -663,6 +674,6 @@ Conformance testing for this pre-flight specification will be defined as part of
 | [35] | IETF (2021) RFC 9162: Certificate Transparency Version 2.0. Available at: https://www.rfc-editor.org/rfc/rfc9162 (Accessed: 16 October 2026). |
 | [36] | WE BUILD (2026) Conformance Specification CS-006: Issuance of Relying Party Access and Registration Certificates. Available at: [cs-06-issuance-of-relying-party-access-and-registration-certificates.md](cs-06-issuance-of-relying-party-access-and-registration-certificates.md) |
 | [37] | WE BUILD (2026) Pre-flight Conformance Specification CS-013: Relying Party Intermediaries. Available at: [cs-13-intermediary-services-preflight.md](cs-13-intermediary-services-preflight.md) |
-| [38] | WE BUILD WP4 Trust Group (2026) Onboarding to the Trusted Lists. Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/040e97f363db1645e1379444b08d440bc2cf5db1/task1-use-cases/subtask1-1-onboarding/trusted-lists-onboarding.md (Accessed: 4 November 2026). |
+| [38] | WE BUILD WP4 Trust Group (2026) Onboarding to the Trusted Lists. Available at: https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task1-use-cases/subtask1-1-onboarding/trusted-lists-onboarding.md (Accessed: 4 December 2026). Cited passage: [lines 57 to 62](https://github.com/webuild-consortium/wp4-trust-group/blob/df47236dc5f0304e429eedb47e11d892d023d83c/task1-use-cases/subtask1-1-onboarding/trusted-lists-onboarding.md?plain=1#L57-L62) (Trusted Lists for non-qualified EAA Providers on request). |
 | [39] | IETF (2013) RFC 6962: Certificate Transparency. Available at: https://www.rfc-editor.org/rfc/rfc6962 (Accessed: 20 November 2026). |
 | [40] | WE BUILD (2026) ADR: Mutual identification for European Business Wallet presentation requests. Available at: [../adr/mutual_identification.md](../adr/mutual_identification.md) |
