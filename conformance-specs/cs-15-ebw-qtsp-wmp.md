@@ -271,14 +271,14 @@ sequenceDiagram
     participant BDXL as BDXL (DNS)
     participant SMP as SMP
 
-    EBW->>QTSP: wmp.resolve<br>{ type: "participant",<br>  identifier: "ebcore:iso6523:0007:5567164818" }
+    EBW->>QTSP: wmp.resolve<br>{ type: "participant",<br>  uri: "ebcore:iso6523:0007:5567164818" }
 
     QTSP->>BDXL: U-NAPTR query (SHA-256 + BASE32 of identifier)
     BDXL-->>QTSP: SMP URL
     QTSP->>SMP: Query participant + wmp-evidence process
     SMP-->>QTSP: ServiceMetadata<br>{ endpoint, certificate }
 
-    QTSP-->>EBW: result<br>{ resolved: true, qerds_capable: true,<br>  capabilities, valid_until }
+    QTSP-->>EBW: result<br>{ type, uri, metadata: { qerds_capable: true,<br>  capabilities, valid_until } }
 ```
 
 The QTSP **MUST**:
@@ -575,7 +575,7 @@ sequenceDiagram
     participant R_QTSP as Recipient QTSP
     participant R_EBW as Recipient EBW
 
-    S_EBW->>S_QTSP: wmp.resolve<br>{ type: "mls_key_packages",<br>  identifier: "ebcore:...recipient" }
+    S_EBW->>S_QTSP: wmp.resolve<br>{ type: "mls_key_packages",<br>  uri: "ebcore:...recipient" }
     S_QTSP->>R_QTSP: Fetch KeyPackage directory
     R_QTSP-->>S_QTSP: KeyPackages
     S_QTSP-->>S_EBW: result { key_packages }
@@ -1043,6 +1043,8 @@ All methods are defined in [WMP-CORE], [WMP-MLS], and [WMP-EVIDENCE]. This secti
 
 ### 16.1 `wmp.resolve` — QERDS Resolution Types
 
+Requests and results use the fields of [WMP-CORE] §5.8.1: `type`, `uri` and `options` in the request; `type`, `uri` and `metadata` in the result. For `mls_key_packages`, `metadata` is the list of KeyPackage entries, as in [WMP-MLS] §2.3.
+
 **Request (participant resolution):**
 
 ```json
@@ -1057,7 +1059,7 @@ All methods are defined in [WMP-CORE], [WMP-MLS], and [WMP-EVIDENCE]. This secti
       "sender": "ebcore:iso6523:0007:5567164818"
     },
     "type": "participant",
-    "identifier": "ebcore:iso6523:0204:DE123456789"
+    "uri": "ebcore:iso6523:0204:DE123456789"
   }
 }
 ```
@@ -1070,15 +1072,17 @@ All methods are defined in [WMP-CORE], [WMP-MLS], and [WMP-EVIDENCE]. This secti
   "id": "res-1",
   "result": {
     "wmp": {"version": "0.1", "session_id": "ses-a1b2c3d4"},
-    "resolved": true,
-    "identifier": "ebcore:iso6523:0204:DE123456789",
-    "qerds_capable": true,
-    "capabilities": {
-      "messaging": {"max_size": 65536},
-      "evidence": {"event_types": ["submission_accepted", "delivery_confirmed", "retrieval_confirmed"]}
-    },
-    "resolved_at": "2026-07-16T10:15:30Z",
-    "valid_until": "2026-07-16T22:15:30Z"
+    "type": "participant",
+    "uri": "ebcore:iso6523:0204:DE123456789",
+    "metadata": {
+      "qerds_capable": true,
+      "capabilities": {
+        "messaging": {"max_size": 65536},
+        "evidence": {"event_types": ["submission_accepted", "delivery_confirmed", "retrieval_confirmed"]}
+      },
+      "resolved_at": "2026-07-16T10:15:30Z",
+      "valid_until": "2026-07-16T22:15:30Z"
+    }
   }
 }
 ```
@@ -1097,8 +1101,8 @@ All methods are defined in [WMP-CORE], [WMP-MLS], and [WMP-EVIDENCE]. This secti
       "sender": "ebcore:iso6523:0007:5567164818"
     },
     "type": "mls_key_packages",
-    "identifier": "ebcore:iso6523:0204:DE123456789",
-    "cipher_suites": [1, 2]
+    "uri": "ebcore:iso6523:0204:DE123456789",
+    "options": {"cipher_suites": [1, 2]}
   }
 }
 ```
@@ -1111,17 +1115,16 @@ All methods are defined in [WMP-CORE], [WMP-MLS], and [WMP-EVIDENCE]. This secti
   "id": "res-2",
   "result": {
     "wmp": {"version": "0.1", "session_id": "ses-a1b2c3d4"},
-    "resolved": true,
-    "identifier": "ebcore:iso6523:0204:DE123456789",
-    "key_packages": [
+    "type": "mls_key_packages",
+    "uri": "ebcore:iso6523:0204:DE123456789",
+    "metadata": [
       {
         "id": "kp-001",
         "cipher_suite": 1,
         "key_package": "<base64url-encoded MLS KeyPackage>",
         "expires": "2026-08-15T00:00:00Z"
       }
-    ],
-    "resolved_at": "2026-07-16T10:15:30Z"
+    ]
   }
 }
 ```
