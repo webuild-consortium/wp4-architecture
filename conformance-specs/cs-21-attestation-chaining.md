@@ -1,7 +1,7 @@
-# WE BUILD - Pre-flight Conformance Specification CS-019: Attestation Chaining
+WE BUILD - Pre-flight Conformance Specification CS-019: Attestation Chaining
 
-Version 0.9.3 / Pre-flight\
-Date: 03 December 2026  
+Version 0.9.5 / Pre-flight\
+Date: 04 December 2026  
 
 **Authors / Contributors**: WP4 Architecture / Trust Infrastructure Group
 
@@ -56,7 +56,8 @@ This specification defines the technical and cryptographic requirements for impl
   - The offline verification processing rules for Relying Parties to validate the EAA signature chain back to the Trusted List (TLoL).
 - **Out of scope:**
   - EAA issuer key binding verification via an AuthZEN API call [https://github.com/webuild-consortium/wp4-architecture/blob/a40b3d13c5b87bda00aa36283229c73e17d40732/adr/eaa-key-binding-authzen.md](https://github.com/webuild-consortium/wp4-architecture/blob/a40b3d13c5b87bda00aa36283229c73e17d40732/adr/eaa-key-binding-authzen.md)
-  - Formats other than SD-JWT VC (e.g., mdoc is out of scope for this pilot).
+   - Formats other than SD-JWT VC (e.g., mdoc) is out of scope for this pilot.
+   - W3C VCDM with Data Integrity proofs is out of scope for the initial pilot phase, as our active chaining rulebooks (such as rb-control) currently only specify SD-JWT VC encodings. The target design for carrying attestation chains in W3C VCDM is documented in Section 8 and Annex B.
   - The detailed, production-grade protocol implementations for external Qualified and Batch Timestamping (such as RFC 3161 or Merkle tree batching) are deferred to a separate specification. 
   - Hierarchical Key Delegation for Key Rotation (as described in ADR-168 Section 2.3) is designated as an advanced extension and is out of scope for the initial pilot implementation. The core processing rules defined herein are designed to be fully extendable to support multi-level delegation chains in future revisions.
 
@@ -281,7 +282,9 @@ Implementers of this pre-flight specification are requested to gather and report
     *   Under this model, the issuer self-signs an "Issuing Attestation" containing a subordinate key, signed by their primary `cnf_signing` key. Because the `atc` header parameter is defined as an array of JWTs, the system can seamlessly extend to carry both the Issuing Attestation and the EBWOID in the header `[atc_EAA -> Issuing_Attestation, EBWOID]` without modifying the underlying protocol schemas. We seek feedback on the legal and technical implications of this delegation model.
 5.  **Known Pilot Limitations (Temporary departure from the LTV baseline):**
     *   A genuine EAA is rejected once its issuer's EBWOID is revoked for any reason, including routine events such as relocation or merger (see [Critical Verification Failures for Valid EAAs Due to Lack of Historical Key-Binding Interface #358](https://github.com/webuild-consortium/wp4-architecture/issues/358)), or expires. This is a temporary departure from the LTV baseline of ADR [ADR #168](https://github.com/webuild-consortium/wp4-architecture/pull/168) §3. The pilots test the identity link established by chaining, not its long-term validity. A forged EAA signed with a compromised `cnf_signing` key is accepted until the revocation is published (CS-010 `ISS-RV-05`) and the RP's cached Status List Token expires.
-
+6.  **Future Support for W3C VCDM with Data Integrity Proofs:**
+    *   While the current pre-flight pilot (CS-019) is strictly scoped to the SD-JWT VC format (using the `atc` JOSE header parameter), the target production architecture is designed to natively support **W3C VCDM with Data Integrity proofs**.
+    *   As detailed in **Annex B**, a W3C VCDM EAA will carry its chained EBWOID within the payload itself using the standard `provenanceProof` (or equivalent envelope) property holding the `EnvelopedVerifiableCredential` (the issuer's EBWOID SD-JWT VC), requiring a dual-cryptographic validation stack (W3C + SD-JWT) on the verifier side.
 ---
 
 ## 9. Conformance
@@ -293,6 +296,8 @@ An **EBW Relying Party (Verifier)** conforms to this specification if it satisfi
 ---
 
 ## Annex A (informative): Target Production State (Long-Term Validation and Timestamps)
+
+The content of this Annex is informative and not part of conformance (§9) and not tested in the ITB. This preserves our standards-level knowledge and ensures that when these documents are transferred to the European Commission and ETSI, the planned extensions are specified. However they are not  tested and probably not piloted. The terms MUST and SHOULD are used to provide guidance for Wallet Provider who maybe are willing to implement the extensions.
 
 To move from the pilot's simplified verification model back to the full target eIDAS-compliance architecture, the following design guidelines for **Long-Term Validation (LTV) and Trusted Timestamps** are preserved for future standardization:
 
@@ -333,6 +338,17 @@ In a future version of this CS the following normative requirements will be adde
 | **RP-TV-0x+2** | The RP **MUST** perform a standard, current revocation check on the EAA itself. |
 
 ---
+
+## Annex B (informative): Target Production State - W3C VCDM Chaining Integration
+
+The content of this Annex is informative and not part of conformance (§9) and not tested in the ITB. This preserves our standards-level knowledge and ensures that when these documents are transferred to the European Commission and ETSI, the planned extensions are specified. However they are not  tested and probably not piloted. The terms MUST and SHOULD are used to provide guidance for Wallet Provider who maybe are willing to implement the extensions.
+
+To ensure full technical and format neutrality for non-qualified EAAs under the eIDAS v2 framework, the target production architecture supports carrying attestation chains within the **W3C Verifiable Credentials Data Model (VCDM)**:
+
+1.  **The W3C VCDM Chain Carrier:**
+    *   In a W3C VCDM EAA, the chain cannot be carried in a JOSE header. Instead, the chain MUST be carried within the payload itself using the standard `provenanceProof` property (or a dedicated, always-disclosed envelope property) holding the `EnvelopedVerifiableCredential` (the issuer's EBWOID SD-JWT VC).
+2.  **The Dual-Stack Verifier Requirement:**
+    *   Relying Parties verifying a W3C VCDM EAA with a chained EBWOID must execute a dual-cryptographic validation stack: parsing and validating the W3C VCDM structure for the EAA, and subsequently parsing and validating the SD-JWT VC format for the chained EBWOID. This ensures full format-interoperability across the ecosystem.
 
 
 
