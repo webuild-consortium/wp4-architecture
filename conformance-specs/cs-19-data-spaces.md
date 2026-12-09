@@ -116,7 +116,7 @@ Steps 2 and 3 can be run as separate protocol runs within OpenID4VCI 1.0. The DS
 
 | ID | Requirement |
 |---|---|
-| HLD-01 | A business wallet taking part in SC2 MUST support both SD-JWT VC (CS-01/CS-02) and the W3C VCDM format defined here. |
+| HLD-01 | A business wallet taking part in SC2 combining user story 3 with user story 1 MUST support both SD-JWT VC (CS-01/CS-02) and the W3C VCDM format defined here. |
 | HLD-02 | The wallet MUST store and present the credential without modifying it. |
 | HLD-03 | The wallet MUST create the presentation with the proof required in Section 8.2, using the key bound in Section 8.6. |
 
