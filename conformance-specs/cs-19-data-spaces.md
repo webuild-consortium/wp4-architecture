@@ -76,18 +76,21 @@ The key words "MUST", "MUST NOT", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT" a
 
 # 6. High-level Flows
 
-## 6.1 Onboarding and issuance (SC2 user story 1)
+## 6.1 Adoption flow - Issuance for existing member of DSI A (SC2 user story 3)
 
-1. The company starts onboarding at DSI A and accepts the data space governance rulebook.
-2. DSI A requests EBWOID and VAT ID from the company's business wallet with OpenID4VP, as in CS-02 (SD-JWT VC).
-3. DSI A verifies them and issues the Dataspace Membership Credential to the business wallet with OpenID4VCI, as in CS-01, in the W3C VCDM format defined here.
+1. The company signs in as existing member into DSI C (which already has collected VAT-ID information previously via a paper flow and has an audit trail of the accepted dataspace governance rulebook version)
+2. On a "My Profile" page (or equivalent) the member requests to get the membership credential for DSI C
+3. DSI C requests EBWOID from the company's business wallet with OpenID4VP as in CS-02 (SD-JWT VC).
+4. DSI C verifies them and issues the Dataspace Membership Credential to the business wallet with OpenID4VCI, as in CS-01, in the W3C VCDM format defined here. 
 
-Steps 2 and 3 can be run as separate protocol runs within OpenID4VCI 1.0. The DSI is then responsible for linking the two runs to the same wallet (e.g. through its session). D2.1 also describes running the presentation inside the issuance flow, using the interactive authorization endpoint of a later OpenID4VCI version, which binds the two cryptographically but goes beyond the WE BUILD baseline (OpenID4VCI 1.0). See 9.6.
+Steps 4 and 5 can be run as separate protocol runs within OpenID4VCI 1.0. The DSI is then responsible for linking the two runs to the same wallet (e.g. through its session). D2.1 also describes running the presentation inside the issuance flow, using the interactive authorization endpoint of a later OpenID4VCI version, which binds the two cryptographically but goes beyond the WE BUILD baseline (OpenID4VCI 1.0). See 9.6.
 
-## 6.2 Re-use at another DSI (SC2 user stories 2 and 3)
+## 6.2 Re-use at another DSI (SC2 user story 2)
 
 1. The company starts onboarding at DSI B.
 2. DSI B requests the Dataspace Membership Credential with OpenID4VP, as in CS-02, in the W3C VCDM format defined here.
+3. Membership credential for DSI C is verified and if accepted, a membership credential for DSI B is issued
+
 3. DSI B verifies the credential (Section 7.3) and onboards the company if its governance rulebook is compatible.
 
 # 7. Normative Requirements
