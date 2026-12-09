@@ -39,6 +39,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be read as descr
 | [XMLDSIG] | XML Signature Syntax and Processing 1.1 | Signed metadata |
 | [ERDS3] | ETSI EN 319 522-3 V1.1.1 (2018-09), Electronic Registered Delivery Services; Part 3: Formats | `ERDSMetadata` (clause 6.3.2) and its XML schema |
 | [ERDS43] | ETSI EN 319 522-4-3 V1.1.1 (2018-09), ERDS; Part 4: Bindings; Sub-part 3: Capability/requirements bindings | BDXL and SMP binding for ERDS metadata |
+| [WMP-EDELIVERY] | [WMP eDelivery Profile](https://github.com/sirosfoundation/wmp/blob/main/spec/wmp-edelivery.md), Wallet Messaging Protocol | WMP service, process and transport profile identifiers (section 8.3) |
 
 [SMP2] allows unsigned metadata and optional BDXL, and [BDXL] leaves the construction of hostnames to each network. This spec is a WE BUILD profile that makes those choices; see sections 5 and 7.
 
@@ -161,7 +162,8 @@ An endpoint's `TransportProfileID` says how to reach it. AS4 and wallet endpoint
 | TransportProfileID | Use | AddressURI | Certificate anchor |
 | --- | --- | --- | --- |
 | `bdxr-transport-ebms3-as4-v1p0` | OASIS AS4 profile of ebMS 3.0 | AS4 MSH URL | WE BUILD AS4 test CA (to be defined) |
-| `webuild-transport-wmp-v1` (proposed) | Wallet Messaging Protocol inbox | WMP endpoint URL | WE BUILD wallet anchor (to be defined) |
+| `bdxr-transport-wmp-https-v0p1` | Wallet Messaging Protocol over HTTPS (POST + SSE), [WMP-EDELIVERY] §3.2 | `https` WMP endpoint URL | WE BUILD wallet anchor (to be defined) |
+| `bdxr-transport-wmp-ws-v0p1` | Wallet Messaging Protocol over WebSocket, [WMP-EDELIVERY] §3.2 | `wss` WMP endpoint URL | WE BUILD wallet anchor (to be defined) |
 | `webuild-transport-oid4vci-1.0` (placeholder) | EBW credential offer endpoint, OpenID for Verifiable Credential Issuance 1.0 | https URL that accepts a credential offer | none for now (OID-04) |
 | `webuild-transport-oid4vp-1.0` (placeholder) | EBW presentation request endpoint, OpenID for Verifiable Presentations 1.0 | https URL that accepts an authorization request | none for now (OID-04) |
 
@@ -195,6 +197,20 @@ The WP4 ADR "EBW's EAA extension for the EDD" requires every business wallet to 
 - **OID-04** For the pilot these profiles carry no `Certificate` (SMP-08 exception), because OID4VC authenticates through its own mechanisms (for example access certificates). Whether the SMP should carry a certificate, and which anchor it chains to, is open (section 12).
 - **OID-05** If an endpoint is protected by a secret, as the ADR allows, the secret MUST NOT be published in the SMP. The business owner shares it out of band.
 - **OID-06** The M2M endpoints are optional. A wallet that does not support M2M leaves those services out, and a sender reads their absence from the ServiceGroup, or a 404 for the ServiceMetadata, as "not supported". The SMP carries no separate flag for it.
+
+### 8.3 WMP endpoints
+
+Wallet Messaging Protocol endpoints use the identifiers [WMP-EDELIVERY] defines, so that a QTSP built to CS-15 recognises them.
+
+| Capability | Service ID | Process ID | Transport profiles |
+| --- | --- | --- | --- |
+| Registered delivery with evidence (CS-15 `qerds_capable`) | `bdx-docid-qns::urn:wmp:session:v0.1` | `wmp-process::wmp-evidence` | `bdxr-transport-wmp-https-v0p1`, `bdxr-transport-wmp-ws-v0p1` |
+| General messaging | `bdx-docid-qns::urn:wmp:session:v0.1` | `wmp-process::wmp-general` | as above |
+| Other WMP capabilities | `bdx-docid-qns::urn:wmp:session:v0.1` | `wmp-process::{id}` per [WMP-EDELIVERY] §3.4 (`wmp-oid4vci`, `wmp-oid4vp`, `wmp-mcp`, `wmp-document`) | as above |
+
+- **WMP-01** A WMP endpoint MUST be published under the service, process and transport profile IDs above. A participant with several WMP capabilities lists one `ProcessMetadata` per process; each MAY point to a different endpoint and certificate.
+- **WMP-02** [WMP-EDELIVERY] writes its examples in SMP 1.0 form. In this SMP 2.0 profile, its `busdox-docid-qns` is `bdx-docid-qns`, and the participant is the ebCore URN (ID-03, ID-08), not `iso6523-actorid-upis`.
+- **WMP-03** Senders, including a QTSP resolving a recipient for an EBW (CS-15 §7.3), MUST compute the BDXL hostname as section 5 defines it: one label over the full lower-cased ebCore URN. The [WMP-EDELIVERY] §3.1 rule, with a separate scheme label, does not find participants in the WE BUILD zone.
 
 ## 9. Registration and change procedure
 
@@ -255,6 +271,8 @@ A sender or operator conforms if it meets every MUST in its column.
 | OID-01–03 | OID4VC endpoints as services of the business, fixed service IDs, https entry point only | MUST | MUST (EBW) | MUST use OID4VC metadata |
 | OID-05 | Never publish endpoint secrets | MUST | MUST | |
 | OID-06 | M2M endpoints optional; absent service = not supported | | MAY | MUST |
+| WMP-01–02 | WMP service, process and profile IDs from [WMP-EDELIVERY], in SMP 2.0 form | check | MUST | MUST |
+| WMP-03 | BDXL hostname per section 5, not [WMP-EDELIVERY] §3.1 | MUST | | MUST |
 | REG-01–06 | PR-based registration, review, expiry | MUST | MUST | |
 
 "check" means the operator's CI enforces the requirement on the registrant's behalf.
@@ -303,7 +321,7 @@ The operator publishes the test participant and the expected results.
 - [ ] **EBW OID4VC endpoints.** Agree the service IDs, process ID and transport profile IDs in section 8.2 (all placeholders), including the interactive and M2M endpoints proposed for CS-01 and CS-02. Decide whether these endpoints carry a certificate in the SMP and which anchor it chains to, for example the access-certificate providers in the WE BUILD LoTL (OID-04, SIG-07). Settle together with the EUID participant scheme, since businesses are the participants.
 - [ ] **Participant schemes.** Agree the EUID scheme (ID-08), proposed in [wp4-architecture#370](https://github.com/webuild-consortium/wp4-architecture/pull/370), and whether ISO 6523 identifiers stay as aliases. Decide the identifier for owners without an EUID, as the EBW regulation establishes it. Confirm the ICD list for ID-03 against the pilot's participants. *Pilot: the example participant is registered under `unregistered:euid::nofor.991825827` with `iso6523:0192::991825827` as alias; the other pilot participants are still registered under ISO 6523 only.*
 - [ ] **WE BUILD process and service identifiers.** Agree a URN namespace for SC5 processes and for WE BUILD-specific services, such as attestations.
-- [ ] **Transport profiles and anchors.** Define the AS4 test CA, the wallet anchor, and the WMP profile ID with the WMP authors.
+- [ ] **Transport profiles and anchors.** Define the AS4 test CA and the wallet anchor. *WMP identifiers settled 2026-12-05: section 8.3 adopts [WMP-EDELIVERY]'s service, process and profile IDs, as CS-15 §7.3 and §8.5 use them (raised on [wp4-architecture#370](https://github.com/webuild-consortium/wp4-architecture/pull/370)). Open with CS-15: its §7.3 BDXL hostname and its §8.5 SMP 1.0 example and `iso6523-actorid-upis` participant scheme (WMP-02, WMP-03).*
 - [ ] **Identifier length.** Encoded identifiers must fit in 255 bytes as file names. Check this against the longest identifiers the pilot will use.
 - [ ] **Pilot end date.** Set `pilot_end_date` as the upper bound for ExpirationDate (REG-05).
 - [ ] **Key custody.** Decide who holds the offline CA key and who has repository admin rights (SIG-06). The CA key holder also re-signs the CRL yearly (SIG-09).
