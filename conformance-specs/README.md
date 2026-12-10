@@ -82,7 +82,7 @@ Links go to the draft PR where one exists, otherwise to the issue.
 | CS-017 | [Directory & Discovery (EDD)](https://github.com/webuild-consortium/wp4-architecture/pull/370) | 🟡 *Drafting* | Must-have | BU4, PA4, SC5 |
 | CS-019 | [Support for Data Spaces](https://github.com/webuild-consortium/wp4-architecture/issues/334) | 🟡 *Drafting* | Should-have | SC2 |
 | CS-020 | [Document References, Linked Attestations and Evidence in (Q)EAAs](https://github.com/webuild-consortium/wp4-architecture/pull/373) | 🟡 *Drafting* | Should-have | SC1, SC5, PA3, PA4 |
-| CS-021 [ Attestation Chaining](https://github.com/webuild-consortium/wp4-architecture/pull/390) | 🟢 *In review* | Should have | BU1, PA3 |
+| CS-021 | [Attestation Chaining](https://github.com/webuild-consortium/wp4-architecture/pull/390) | 🟢 *In review* | Should-have | BU1, PA3 |
 | CS-022| [Authentic Source–QTSP Attribute Data Interface](https://github.com/webuild-consortium/wp4-architecture/pull/431) |  🟡 *Drafting* | Low |  |
 | CS-XXX| [RP-QERDS Interface](https://github.com/webuild-consortium/wp4-architecture/issues/254) | 🟣 *Candidate* | Low | |
 <!--END INDEX-->
