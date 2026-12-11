@@ -29,21 +29,23 @@ The two models were compared in the focus group on EBWOID, mutual identification
 
 The Chaining Model and the Central Registry API Model are adopted as **complementary** mechanisms for EAA Provider identity verification, not as mutually exclusive alternatives. Both mechanisms MAY be used within the WE BUILD ecosystem, and the choice between them is made per attestation type.
 
-1. **The EAA Provider selects the mechanism per EAA Type.** The attestation rulebook for each EAA type SHALL state which trust mechanism applies. Where the rulebook selects the Chaining Model, the EAA header MUST carry the chained EBWOID (and delegated Issuing Attestation where used). Where the rulebook selects the Central Registry API Model, the EAA header MUST carry the issuer's EUID and signing key.
+1. **The rulebook selects the mechanism per EAA type** The attestation rulebook for each EAA type SHALL state which trust mechanism applies. Where the rulebook selects the Chaining Model, the EAA header MUST carry the chained EBWOID (and delegated Issuing Attestation where used). Where the rulebook selects the Central Registry API Model, the EAA header MUST carry the issuer's EUID and signing key.
 
-3. **The Verifier supports both mechanisms.** A Verifier (an EBW in the Verifier role, or any other validator of EAAs) SHALL support the mechanisms that the rulebook selects for each EAA type it accepts. On receiving an EAA, it inspects the header:
-   - If a full chained credential (such as the EBWOID) is present, it performs the offline, self-contained cryptographic validation of the chain.
-   - If only the issuer's identifier and signing key are present, it performs the live key-binding query against the Member State trust registry endpoint as specified in [Verify EAA issuer key binding via an AuthZEN API call](eaa-key-binding-authzen.md), including authentication of that endpoint against a Trusted List or List of Trusted Entities, and handles a negative decision or an unreachable endpoint according to its trust policy.
+2. **The Verifier supports the mechanisms that the rulebook selects** A Verifier (an EBW in the Verifier role, or any other validator of EAAs) SHALL support the mechanisms that the rulebook selects for each EAA type it accepts. On receiving an EAA, it first takes the verification mechanism selected by the rulebook for that EAA type and, where the rulebook distinguishes between legal categories, for the relevant category. It then checks the header as required by that mechanism:
+- If the rulebook selects the Chaining Model, it checks for the chained credential in the header and performs the offline, self-contained cryptographic validation of the chain. If the chained credential is missing, it rejects the EAA.
+- If the rulebook selects the Central Registry API Model, it performs the live key-binding query against the Member State trust registry endpoint as specified in [Verify EAA issuer key binding via an AuthZEN API call](eaa-key-binding-authzen.md), including authentication of that endpoint against a Trusted List or List of Trusted Entities, and handles a negative decision or an unreachable endpoint according to its trust policy.
 
-4. **Neither ADR is obsoleted.** [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) and [Verify EAA issuer key binding via an AuthZEN API call](eaa-key-binding-authzen.md) each remain the normative specification of their respective mechanism. This ADR governs how they coexist. The requirement in [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) is that every EAA carry the chained EBWOID is to be read as applying to EAAs whose rulebook selects the Chaining Model.
+3. **Neither ADR is obsoleted.** [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) and [Verify EAA issuer key binding via an AuthZEN API call](eaa-key-binding-authzen.md) each remain the normative specification of their respective mechanism. This ADR governs how they coexist. The requirement in [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) is that every EAA carry the chained EBWOID is to be read as applying to EAAs whose rulebook selects the Chaining Model.
 
 ```mermaid
 flowchart TD
-    A[Verifier receives EAA] --> B{Inspect EAA header}
-    B -->|Chained EBWOID present| C[Validate chain offline<br/>per #168]
-    B -->|Only EUID and signing key| D[Live key-binding query to<br/>MS trust registry per #336]
-    C --> E[EAA Provider identity verified]
-    D --> E
+    A[Verifier receives EAA] --> B{Mechanism in the rulebook<br/>of the EAA type}
+    B -->|Chaining Model| C{Chained EBWOID<br/>in the header?}
+    C -->|Yes| D[Validate chain offline<br/>per #168]
+    C -->|No| R[Reject the EAA]
+    B -->|Central Registry API Model| E[Live key-binding query to<br/>MS trust registry per #336]
+    D --> F[EAA Provider identity verified]
+    E --> F
 ```
 
 ## Consequences
@@ -62,8 +64,8 @@ What becomes more difficult?
 
 How do we address the risks introduced by this change?
 
-- The additional effort for Wallet Providers is smaller than it appears. Chain validation per [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) is a mandatory prerequisite for any wallet that verifies the EBWOID, so that work is largely a sunk cost. The incremental work is the client-side logic for the [Verify EAA issuer key binding via an AuthZEN API call](eaa-key-binding-authzen.md) query, which is specified in terms of an existing OpenID AuthZEN profile.
-- The conformance specifications for the Verifier role cover both patterns, so that header inspection and both resulting branches are tested rather than assumed.
+- The additional effort for Wallet Providers is smaller than it appears. Chain validation per [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md) is a mandatory prerequisite for any wallet that verifies the EBWOID, so that work is largely a sunk cost. Wallet Providers need the AuthZEN client only for EAA types whose rulebook selects the Central Registry API Model. 
+- The conformance specifications for the Verifier role test the mechanisms that the rulebooks select. 
 - The Chaining Model is piloted in the MVP+ iteration, and the gaps found in the Central Registry API Model are fed back to the European Commission and recorded against the [Verify EAA issuer key binding via an AuthZEN API call](eaa-key-binding-authzen.md) ADR.
 
 ## Advice
