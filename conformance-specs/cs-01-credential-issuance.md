@@ -201,6 +201,9 @@ Both modes are required in this profile.
 > [!NOTE]
 > **CS01_07**: Issuance can take place to the EUDI Wallet and to the EB Wallet (EBW). The EUDI Wallet resides on the holder's mobile device. The EBW is a server-based application. The EUDI Wallet is invoked using the custom scheme "eu-eaa-offer://" ([11] section 4.1 requirement GEN-REQ-4.1-06). Since the EBW is a server-based application, it is invoked using the standard "https://" scheme.
 
+> [!NOTE]
+> **CS01_06**: The authorisation request has no `nonce` parameter. OAuth 2.0 and OpenID4VCI [1] section 5.1 do not define one for this request. RFC 9126 [10] section 7.5 names PKCE, a unique `state` or the OIDC `nonce` as alternative ways to prevent request URI swapping, and this profile requires both PKCE with `S256` and `state`.
+
 # 6. High-level Flows
 
 This section presents the flows as text-based sequence descriptions.
