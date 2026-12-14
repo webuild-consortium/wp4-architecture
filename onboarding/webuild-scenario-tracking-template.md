@@ -58,14 +58,14 @@
 
 Refer to the role-specific registration guidance in Stage 5 of the [WP4 onboarding guide](https://github.com/webuild-consortium/wp4-architecture/blob/main/onboarding/webuild-onboarding.md).
 
-| ID | Role / credential type | Registration / certificate requirement                        | Required? | Status | Owner | Date | Registry / evidence / N/A reason |
-|---|---|---------------------------------------------------------------|---|---|---|---|---|
-| 5.1 | | IDunion Console contact/access (optional Raidiam access)       | ❔ | ⚪ | | | |
-| 5.2 | | CSR / public certificate prepared                             | ❔ | ⚪ | | | |
-| 5.3 | | Role-specific trusted-list entry                              | ❔ | ⚪ | | | |
-| 5.4 | | Access Certificate issued                                     | ❔ | ⚪ | | | |
-| 5.5 | | Registration Certificate issued (repeat per attestation type) | ❔ | ⚪ | | | |
-| 5.6 | | Registration validated                                        | ❔ | ⚪ | | | |
+| ID | Role / credential type | Registration / certificate requirement                                            | Required? | Status | Owner | Date | Registry / evidence / N/A reason |
+|---|---|-----------------------------------------------------------------------------------|---|---|---|---|---|
+| 5.1 | | IDunion Console contact/access (optional Raidiam access)                          | ❔ | ⚪ | | | |
+| 5.2 | | CSR / public certificate prepared                                                 | ❔ | ⚪ | | | |
+| 5.3 | | Role-specific trusted-list entry                                                  | ❔ | ⚪ | | | |
+| 5.4 | | Access Certificate issued                                                         | ❔ | ⚪ | | | |
+| 5.5 | | Registration Certificate issued (repeat per intented use and target organisation  | ❔ | ⚪ | | | |
+| 5.6 | | Registration validated                                                            | ❔ | ⚪ | | | |
 
 ## Stage 6 – Trust conformance (CS-Trust)
 
