@@ -49,6 +49,8 @@ flowchart TD
     E --> F
 ```
 
+This ADR applies to EAAs whose issuer is identified by an EBWOID, i.e. an EBW owner acting as EAA Provider. It does not change how QEAAs, Pub-EAAs or non-qualified EAAs from providers identified under the eIDAS / ARF trust model (Trusted Lists, access and registration certificates) are verified. Whether an EUDI Wallet accepts a chained EAA is decided by the EAA's rulebook.
+
 ## Consequences
 
 What becomes easier?
