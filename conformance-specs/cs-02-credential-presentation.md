@@ -48,7 +48,7 @@ Fix: `redirect_uri` in response only necessary in same-device scenario and not i
     - [6.2.7 Result Handling](#627-result-handling)
   - [6.3 M2M Presentation Flow](#63-m2m-presentation-flow)
     - [6.3.1 Presentation Request Creation and Display](#631-presentation-request-creation-and-display)
-    - [6.3.2 Wallet Unit Invocation via HTTP GET](#632-wallet-unit-invocation-via-http-get)
+    - [6.3.2 Wallet Unit Invocation via HTTP POST](#632-wallet-unit-invocation-via-http-post)
     - [6.3.3 Wallet Validation](#633-wallet-validation)
     - [6.3.4 Holder Consent](#634-holder-consent)
     - [6.3.5 Presentation Generation](#635-presentation-generation)
@@ -64,7 +64,7 @@ Fix: `redirect_uri` in response only necessary in same-device scenario and not i
   - [8.4 Verifier Metadata Interface](#84-verifier-metadata-interface)
 - [9. Conformance](#9-conformance)
 - [References](#references)
-- [Annex A: Synchronous Machine-to-Machine (M2M) OpenID4VP Profile](#annex-a-synchronous-machine-to-machine-m2m-openid4vp-profile)
+- [Annex A: Asynchronous Machine-to-Machine (M2M) OpenID4VP Profile](#annex-a-asynchronous-machine-to-machine-m2m-openid4vp-profile)
   - [A.1 Functional & Architectural Overview](#a1-functional--architectural-overview)
   - [A.2 Process Walkthrough](#a2-process-walkthrough)
 - [Annex B: Improvement Proposal: Preserving Standard OAuth for Issuance and Expanding Endpoints for Presentation](#annex-b-improvement-proposal-preserving-standard-oauth-for-issuance-and-expanding-endpoints-for-presentation)
@@ -108,7 +108,7 @@ This specification defines the conformance profile for high‑assurance credenti
     * `openid4vp://` and `eu-eaap://` Wallet invocation (`haip-vp://` OPTIONAL) - EUDI wallet
     * `https://` Wallet invocation - EB wallet (EBW)
     * `x509_hash` Client Identifier Scheme for the Verifier's `client_id`
-    * `verifier_info` parameter carrying the WRPRC
+    * `` parameter carrying the WRPRC
     * Interactive and machine-to-machine (M2M)
  
 
@@ -153,13 +153,13 @@ The WE BUILD presentation profile is based on OpenID4VP with the following manda
 * Wallet Invocation Schemes:
   *  EUDI Wallet : `openid4vp://` and `eu-eaap://` MUST be supported for non-API mediated invocation; `haip-vp://` MAY additionally be supported. (See **NOTE_CS02_03**)
   *  EBW : `https://` (server-based solution)
-* Verifier Info: The Request Object MUST contain the `verifier_info` parameter, carrying the Verifier's WRPRC (Wallet-Relying Party Registration Certificate). (See **NOTE_CS02_04**)
+* Verifier Info: The Request Object MUST contain the `` parameter, carrying the Verifier's WRPRC (Wallet-Relying Party Registration Certificate). (See **NOTE_CS02_04**)
 * Crypto Suites: Strict adherence to P-256 (secp256r1) with ES256 for signing.
 * Holder Binding: Mandatory Key Binding JWT (KB-JWT) for SD-JWT VCs. (See **NOTE_CS02_01**)
 
 High‑level steps:
 
-1. Verifier creates Presentation Request, including `verifier_info`
+1. Verifier creates Presentation Request, including ``
 2. Wallet is invoked via `openid4vp://`, `eu-eaap://`, or `haip-vp://` (same or cross device) or `https://` depending on the wallet-type.
 3. Wallet validates Presentation Request
 4. Holder consents
@@ -173,7 +173,7 @@ High‑level steps:
 
 ***NOTE_CS02_03: `eu-eaap://` is the custom URL scheme mandated for non-API mediated Wallet invocation by ETSI TS 119 472-2 [3], clause 6.4.1 (requirement OIDFVP-HAIP-REDIRECTS-03). `haip-vp://` is the OPTIONAL scheme defined by HAIP 1.0 [2] Section 5.1. WUs and Verifiers MUST support `openid4vp://` and `eu-eaap://`; `haip-vp://` support is OPTIONAL.***
 
-***NOTE_CS02_04: `verifier_info` is a JSON array in the Request Object. One element (`format`: `registration_cert`) carries the base64url-encoded WRPRC, per ETSI TS 119 472-2 [3] clause 6.3.2.2 (requirements OIDFVP-HAIP-COMMON-REQ-RO-01 and RO-13 to RO-16), as amended by Annex XII of Commission Implementing Regulation (EU) 2026/1731, which voids RO-02 to RO-12. This specification therefore does not define a `registrar_dataset` element. A Verifier that still sends one does not fail conformance, and a Wallet Unit is not required to process it. See Section 8.2 for the structure.***
+***NOTE_CS02_04: `` is a JSON array in the Request Object. One element (`format`: `registration_cert`) carries the base64url-encoded WRPRC, per ETSI TS 119 472-2 [3] clause 6.3.2.2 (requirements OIDFVP-HAIP-COMMON-REQ-RO-01 and RO-13 to RO-16), as amended by Annex XII of Commission Implementing Regulation (EU) 2026/1731, which voids RO-02 to RO-12. This specification therefore does not define a `registrar_dataset` element. A Verifier that still sends one does not fail conformance, and a Wallet Unit is not required to process it. See Section 8.2 for the structure.***
 
 
 # 6. High-level Flows
@@ -195,7 +195,7 @@ The Verifier prepares a signed Presentation Request Object containing:
 * Proof requirements (nonce, audience)
 * Expiry (exp)
 * Verifier identifier (client_id), using the `x509_hash` Client Identifier Scheme (**NOTE_CS02_02**)
-* `verifier_info`, containing the WRPRC (**NOTE_CS02_04**)
+* ``, containing the WRPRC (**NOTE_CS02_04**)
 
 The request MUST be integrity‑protected (JAR‑style or equivalent).
 
@@ -235,9 +235,9 @@ The WU MUST validate:
 * Credential types and disclosure constraints
 * Request integrity
 * `client_id` uses the `x509_hash` Client Identifier Scheme (**NOTE_CS02_02**)
-* `verifier_info` is present; where a WRPRC is included, its validity
+* `` is present; where a WRPRC is included, its validity
 
-Unsigned or invalid requests, requests using a `client_id` scheme other than `x509_hash`, or requests missing `verifier_info` MUST be rejected.
+Unsigned or invalid requests, requests using a `client_id` scheme other than `x509_hash`, or requests missing `` MUST be rejected.
 
 
 ### 6.1.4 Holder Consent
@@ -325,13 +325,26 @@ Verifier constructs the Presentation Request Object (as in 6.1.1).
 
 **EBW**
 
-1. The Verifier retrieves the `vp_m2m_authorization_endpoint` by using the lookup service at EDD ([12])
+1. The Verifier retrieves the `vp_m2m_authorization_endpoint` by using the lookup service at EDD ([6])
    If `vp_m2m_authorization_endpoint` is not present, the WU in question does not support M2M.
 
 2. The Verifier sends the Presentation Request to the WU's `vp_m2m_authorization_endpoint` over the back-channel (HTTP POST).
 
-3. The WU receives the request and determines whether it will be accepted or rejected.<br/>
-If the WU rejects the request, it MUST respond with an error (HTTP status code 405). In such a scenario, the Verifier MAY proceed to 6.1.2, provided that the mode allows for this.
+3. The WU receives the request and retrieves and/or validates the signed Presentation Request Object.
+
+4. The WU determines whether it will be accepted or rejected.<br/>
+   If the WU accepts the request, it MUST respond with HTTP status code 202 (Accepted).
+   If the WU rejects the request, it MUST respond with HTTP status code 400 (Bad Request):
+      * the sender is not authenticated : `error` = `unauthorized_client`,
+      * the request is malformed : `error` = `invalid_request`,
+      * the signature validation fails : `error` = `invalid_request_object`
+
+   After the WU has accepted the request, it MAY still decline it at a later stage (no approval rule, untrusted Verifier): In that case the WU sends an Authorization Error Response to the `response_uri` :
+      * `error` = `access_denied`
+      * `state`
+      (for more information, see 6.3.4)
+   
+   In all cases an `error_description` MUST be omitted.
 
 >[!NOTE]
 >Acceptance of the request does not imply that the WU will automatically process it immediately. The Verifier must be aware of this when designing the solution.
@@ -346,8 +359,7 @@ The same validation rules as 6.1.3 apply.
 
 ### 6.3.4 Holder Consent
 
-The WU must determine whether it is permitted to share the requested attestations with the identified Verifier. 
-The method for determining this is left to the WU (or its owner).
+The WU MUST answer an M2M request only when the Wallet Owner has defined an approval rule that matches the authenticated Verifier (the x509_hash client_id and, where present, verifier_info) and every requested attestation type. Without a matching rule the WU MUST return access_denied or hand the request to an interactive flow. Approval rules MUST be visible to the Wallet Owner and under the Wallet Owner's control.
 
 ### 6.3.5 Presentation Generation
 
@@ -359,8 +371,7 @@ WU delivers the Presentation Response as in 6.1.6, directly to the Verifier’s 
 
 ### 6.3.7 Result Handling
 
-Verifier's Response Endpoint acknowledges the submission and in response, the WU sends a reply to the initial Presentation Request.
-The Verifier does not include a `redirect_uri` in the response.
+The Verifier's Response Endpoint receives the Authorization Response or Authorization Error Response. Both responses include the original state parameter, allowing the Verifier to correlate the response with the initial Presentation Request. The Verifier acknowledges receipt by returning an HTTP 200 OK response to the WU. The Verifier does not include a redirect_uri in this response.
 
 # 7. Normative Requirements
 
@@ -384,7 +395,7 @@ Wallets MUST:
 10. Bind Presentation Proof to Verifier’s nonce and audience.
 11. Submit Presentation Responses to the Presentation Response Endpoint.
 12. Disclose the `vp_authorization_endpoint` to which the presentation request can be sent, within EDD. (see Annex B)
-13. Include the `state` parameter in the response to the initiating M2M Presentation request. 
+13. Include the `state` parameter in the response that is sent to Verifier's Response Endpoint (M2M scenario). 
 
 Wallets MUST NOT:
 
@@ -492,16 +503,31 @@ client_id=redirect_uri%3Ahttps%3A%2F%2Febw.verifier.org%2Fcb
 &request=eyJrd...
 ```
 
-**Response** If the method (POST) is not supported
+**Response** If the method (POST) is accepted
 
 ```
-HTTP/1.1 405 Method Not Allowed
+HTTP/1.1 202 Accepted
 Content-Type: application/json
-Allow: GET, HEAD
+```
 
+**Response** If the request is malformed
+
+```
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
 {
-  "error": "method_not_allowed",
+  "error": "invalid_request_object"
 }
+```
+
+
+**Response** If the request is declined at a later stage
+```
+POST /response HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+error=access_denied&
+state=original-state-value
 ```
 
 Wallet MUST retrieve or validate the Presentation Request Object.
@@ -628,18 +654,22 @@ An implementation **conforms to this specification as an Issuer** if it:
 
 [5]	WE BUILD (2025) Interoperability Test Bed - Reference Specification, 12 November, Available at: [https://github.com/webuild-consortium/wp4-interop-test-bed/blob/main/docs/reference-implementation-interoperability-test-bed.md](https://github.com/webuild-consortium/wp4-interop-test-bed/blob/main/docs/reference-implementation-interoperability-test-bed.md) (Accessed: 24 November 2025).
 
-[6]	WE BUILD (2026) Conformance Specification CS-17: Directory & Discovery (EDD)
+[6] WE BUILD (2026) Conformance Specification CS-05: Business Wallet Unit Attestation (BWUA) Lifecycle.
 
-# Annex A: Synchronous Machine-to-Machine (M2M) OpenID4VP Profile
 
-## A.1 Functional & Architectural Overview 
+# Annex A: Asynchronous Machine-to-Machine (M2M) OpenID4VP Profile
 
-This annex defines the M2M profile for OpenID for Verifiable Presentations (OpenID4VP) within the WE BUILD ecosystem. Unlike the standard User-to-Machine (U2M) flow — which relies on asynchronous browser redirects, user agent interactions, and decoupled callback endpoints — this M2M profile is designed for automated, system-to-system transactions between the Verifier and the European Business Wallet (EBW). 
+## A.1 Functional & Architectural Overview
 
-The Verifier initiates the transaction via an HTTP POST request, passing either the Request Object directly within the request body or a reference via a `request_uri`. This initial payload dictates the subsequent execution flow. The EBW immediately responds with an HTTP 200 OK to confirm acceptance, or an HTTP 405 Method Not Allowed if the method is invalid, eliminating any blocking wait state for the Verifier during initialization. 
+This annex defines the M2M profile for OpenID for Verifiable Presentations (OpenID4VP) within the WE BUILD ecosystem. Unlike the standard User-to-Machine (U2M) flow — which relies on browser redirects, user agent interactions, and decoupled callback endpoints — this M2M profile is designed for automated, system-to-system transactions between the Verifier and the European Business Wallet (EBW).
+
+The Verifier initiates the transaction via an HTTP POST request, passing either the Request Object directly within the request body or a reference via a `request_uri`.
+
+If a `request_uri` is provided, the EBW retrieves the Request Object through a separate HTTP GET request. Once the complete Request Object is available, the EBW evaluates whether the request is valid and can be supported using the M2M profile. The EBW then responds to the initial HTTP POST request with an HTTP 202 (Accepted) to confirm acceptance for processing, or an HTTP 400 (Bad Request) if the request is invalid or cannot be supported using the M2M profile.
+
+This initial acknowledgment confirms the outcome of the request evaluation but does not indicate completion of the presentation transaction. The Verifier can therefore continue execution without waiting for the presentation to be completed.
 
 The required modifications compared to the standard protocol have been strictly limited. This profile is explicitly designed to mirror the standard process flow described in OpenID4VP as closely as possible, keeping it fully aligned with the Conformance Specification of WE BUILD. As a result, the building blocks and standards prescribed within this Conformance Specification can be optimally reused within this M2M flow. Consequently, this M2M profile introduces zero new parameters or protocol extensions.
-
 
 ## A.2 Process Walkthrough
 
@@ -651,42 +681,90 @@ sequenceDiagram
 
   Note over V,B: Phase 1: Transaction Initialization
   activate V
-  V->>V: create request_object (response_mode=direct_post.jwt, response_uri, state)
-  V->>B: HTTP POST /vp_m2m_authorize (payload: request_object OR request_uri)
+  V->>V: Create request_object (response_mode=direct_post.jwt, response_uri, state)
+  V->>B: HTTP POST /vp_m2m_authorize (request_object OR request_uri)
   activate B
-  B-->>V: HTTP 200 OK / 405 Method Not Allowed
-  deactivate V
 
-  Note over V,B: Phase 2: Conditional Request Resolution (Only for request_uri)
-  alt Flow B: If request_uri was provided
+  alt Flow A: Direct Request Object
+      Note over B: EBW receives complete Request Object
+  else Flow B: Request Object Reference
       B->>V: HTTP GET [request_uri]
       V-->>B: HTTP 200 OK (JSON Request Object)
   end
 
-  Note over V,B: Phase 3: Token Delivery & Acknowledgment
-  Note over B: Evaluates requirements &<br/>compiles credentials
-  B->>V: HTTP POST [response_uri] (JWE containing vp_token + state)
-  deactivate B
-  
-  activate V
-  Note over V: Decrypts & validates token.<br/>Correlates using state.
-  V-->>B: HTTP 200 OK Acknowledgment
+  Note over B: Phase 2: Initial Acknowledgment
+  Note over B: Evaluate Request Object and M2M support
+  alt Request accepted for M2M processing
+      B-->>V: HTTP 202 Accepted
+  else Request invalid or M2M not supported
+      B-->>V: HTTP 400 Bad Request
+  end
+
   deactivate V
+
+  Note over V,B: Phase 3: Asynchronous Presentation Delivery
+  Note over B: Retrieve credentials and compile response
+  alt Presentation successful
+      B->>V: HTTP POST [response_uri] (vp_token + original state)
+  else Error during subsequent processing
+      B->>V: HTTP POST [response_uri] (error + original state)
+  end
+
+  activate V
+  Note over V: Validate response and correlate using state
+  V-->>B: HTTP 200 OK (Acknowledgment)
+  deactivate V
+  deactivate B
 ```
 
-1. **Transaction Initialization (POST /authorize):** The Verifier fires an HTTP POST request to the M2M-specific authorization endpoint of the EBW, transmitting either the complete Request Object or a `request_uri` reference in the body. The request specifies a `response_mode` of `direct_post.jwt`, routing metadata (`response_uri`), and the unique `state` parameter. The EBW immediately evaluates the request and responds directly with an HTTP 200 OK acknowledgment (or HTTP 405 if applicable), allowing the Verifier to continue execution.
-2. **Request Fetching (Conditional - GET /request):** This step is only executed if the Verifier provided a `request_uri` instead of the full Request Object in Step 1. The EBW opens a secondary, independent HTTP connection back to the Verifier's specified URI to fetch the actual Request Object.
-3. **Request Delivery (Conditional):** If triggered by Step 2, the Verifier serves the Request Object over this secondary connection back to the EBW.
-4. **Presentation Delivery (POST /vp_token):** The EBW evaluates the request requirements, retrieves the matching verifiable credentials, and compiles the `vp_token`. Applying the requested `direct_post.jwt` mode, the EBW packages the payload into a JWE envelope and executes an HTTP POST to the Verifier's `response_url`, including the matching `state` parameter in the payload.
-5. **Payload Acknowledgment:** The Verifier receives and validates the incoming `vp_token` payload on its callback endpoint. It correlates the payload directly using the `state` parameter, completes the transaction state, and responds to the EBW's POST with a standard HTTP 200 OK acknowledgment.
+**1. Transaction Initialization**<br/>
+The Verifier initiates the transaction by sending an HTTP POST request to the M2M-specific authorization endpoint of the EBW (`/vp_m2m_authorize`). The request specifies a `response_mode` of `direct_post.jwt`, routing metadata (`response_uri`), and a unique `state` parameter.
+
+The Request Object is provided using one of the following two methods:
+- **1.1 Direct Request Object**<br/>
+The Verifier transmits the complete Request Object directly within the body of the initial HTTP POST request. The EBW therefore already possesses the complete Request Object required for further evaluation.
+
+- **1.2 Request Object Reference (`request_uri`)** <br/>
+Alternatively, the Verifier transmits a `request_uri` reference within the body of the initial HTTP POST request. In this case, the EBW retrieves the actual Request Object through the following steps:
+
+   - **1.2.1 Request Fetching**<br/>
+The EBW opens a secondary, independent HTTP connection to the URI specified by the Verifier and executes an HTTP GET request to retrieve the actual Request Object.
+
+   - **1.2.2 Request Delivery**<br/>
+In response to the HTTP GET request, the Verifier serves the JSON-formatted Request Object to the EBW.
+
+**2. Initial Acknowledgment**<br/>
+Once the complete Request Object is available, the EBW evaluates whether the request is valid and can be supported using the M2M profile.
+
+The EBW responds to the initial HTTP POST request with:
+
+- **HTTP 202 (Accepted):** The Request Object is valid and the request is accepted for further processing using the M2M profile.
+- **HTTP 400 (Bad Request):** The Request Object is invalid or the requested presentation cannot be supported using the M2M profile.
+
+This acknowledgment confirms the outcome of the initial request evaluation. It does not indicate completion of the presentation transaction.
+
+**3. Presentation Delivery (POST /response_uri)** <br/>
+At this moment, the EBW can still choose to decline the request. In that case, the EBW sends an Authorization Error Response containing the appropriate error (e.g. `access_denied`), also including the original `state` parameter.
+
+If EBW decides to honor the request (M2M processing), the EBW retrieves the matching verifiable credentials, compiles the `vp_token`, and applies the requested `direct_post.jwt` response mode.<br/>
+The resulting Authorization Response is packaged in the required encrypted JWT format and sent via an HTTP POST to the Verifier's `response_uri`, including the original `state` parameter.
+
+**4. Presentation Receipt Acknowledgment**<br/>
+The Verifier receives and validates the incoming Authorization Response or Authorization Error Response. It uses the returned `state` parameter to identify and correlate the response with the original Presentation Request.<br/>
+The Verifier then completes the transaction and responds to the EBW's POST request with a standard HTTP 200 OK acknowledgment.
+
+This acknowledgment confirms successful receipt of the response, regardless of whether it contains a successful presentation or an authorization error.
+
+**Summary of the Process**
 
 | Step | Flow A: Direct Request Object | Flow B: Via `request_uri` |
 | :--- | :--- | :--- |
-| **1. Transaction Initialization** | Verifier sends **POST** with the full `request_object` in the body. EBW responds immediately with `200 OK` (or `405`). | Verifier sends **POST** with the `request_uri` reference in the body. EBW responds immediately with `200 OK` (or `405`). |
-| **2. Request Fetching** | *Skipped* (EBW already possesses the data). | EBW opens a back-channel connection and executes a **GET** request to the provided `request_uri`. |
-| **3. Request Delivery** | *Skipped* | Verifier serves the JSON-formatted `request_object` over this secondary connection back to the EBW. |
-| **4. Presentation Delivery** | EBW compiles the `vp_token` and executes an HTTP **POST** to the Verifier's `response_uri`. | EBW compiles the `vp_token` and executes an HTTP **POST** to the Verifier's `response_uri`. |
-| **5. Payload Acknowledgment** | Verifier validates the payload and returns an HTTP `200 OK` acknowledgment to the EBW. | Verifier validates the payload and returns an HTTP `200 OK` acknowledgment to the EBW. |
+| **1. Transaction Initialization** | Verifier sends HTTP POST with the full `request_object` in the body. | Verifier sends HTTP POST with the `request_uri` reference in the body. |
+| **1.2.1 Request Fetching** | *Skipped* (EBW already possesses the Request Object). | EBW opens a back-channel connection and executes an HTTP GET request to the provided `request_uri`. |
+| **1.2.2 Request Delivery** | *Skipped* | Verifier serves the JSON-formatted `request_object` over this secondary connection to the EBW. |
+| **2. Initial Acknowledgment** | EBW evaluates the Request Object and responds with HTTP 202 Accepted if accepted for M2M processing, or HTTP 400 Bad Request if invalid or unsupported. | EBW evaluates the retrieved Request Object and responds with HTTP 202 Accepted if accepted for M2M processing, or HTTP 400 Bad Request if invalid or unsupported. |
+| **3. Presentation Delivery** | EBW sends an HTTP POST to the Verifier's `response_uri`, containing either a successful Authorization Response (`vp_token`) or an Authorization Error Response, in both cases including the original `state`. | EBW sends an HTTP POST to the Verifier's `response_uri`, containing either a successful Authorization Response (`vp_token`) or an Authorization Error Response, in both cases including the original `state`. |
+| **4. Presentation Receipt Acknowledgment** | Verifier validates the received response, correlates it using `state`, and returns an HTTP 200 OK acknowledgment to the EBW. | Verifier validates the received response, correlates it using `state`, and returns an HTTP 200 OK acknowledgment to the EBW. |
 
 
 # Annex B: Improvement Proposal: Preserving Standard OAuth for Issuance and Expanding Endpoints for Presentation
