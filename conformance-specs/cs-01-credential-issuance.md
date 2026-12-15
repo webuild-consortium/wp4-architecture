@@ -9,12 +9,12 @@ Date: 09 December 2026
   * user interaction at both the business wallet and the Issuer,
   * user interaction on one side only, 
   * a fully automated process without any user interaction.
-* Version 1.6 (1 December 2026): Removed `nonce` from the Pushed authorization Request, resolving issue [#412](https://github.com/webuild-consortium/wp4-architecture/issues/412).
-* Version 1.5 (4 November 2026): Allowed the Pre-authorized Code grant without a Transaction Code under defined conditions, resolving issue [#361](https://github.com/webuild-consortium/wp4-architecture/issues/361).
+* Version 1.6 (1 December 2026): Removed `nonce` from the Pushed Authorisation Request, resolving issue [#412](https://github.com/webuild-consortium/wp4-architecture/issues/412).
+* Version 1.5 (4 November 2026): Allowed the Pre-Authorised Code grant without a Transaction Code under defined conditions, resolving issue [#361](https://github.com/webuild-consortium/wp4-architecture/issues/361).
 * Version 1.4 (12 October 2026): Aligned with TS-03 v1.5.2, resolving issue [#330](https://github.com/webuild-consortium/wp4-architecture/issues/330).
 * Version 1.3 (28 August 2026): Clarified that re-issuance and the Deferred Credential Endpoint are OPTIONAL for Issuers, resolving issue [#297](https://github.com/webuild-consortium/wp4-architecture/issues/297).
 * Version 1.2 (15 July 2026): Added the re-issuance chapter, resolving issue [#244](https://github.com/webuild-consortium/wp4-architecture/issues/244).
-* Version 1.1 (10 July 2026): Added the pre-authorized code-flow to support payments
+* Version 1.1 (10 July 2026): Added the pre-authorised code-flow to support payments
 * Version 1.0 (28 November 2025): Initial version.
 
 **Authors / Contributors**: WP4 Architecture
@@ -40,8 +40,8 @@ Date: 09 December 2026
   - [6.1 Wallet-initiated Issuance Flow](#61-wallet-initiated-issuance-flow)
     - [6.1.1 Configuration and discovery](#611-configuration-and-discovery)
     - [6.1.2 User selects credential](#612-user-selects-credential)
-    - [6.1.3 Pushed authorization Request (PAR)](#613-pushed-authorization-request-par)
-    - [6.1.4 User authorization](#614-user-authorization)
+    - [6.1.3 Pushed Authorisation Request (PAR)](#613-pushed-authorisation-request-par)
+    - [6.1.4 User authorisation](#614-user-authorisation)
     - [6.1.5 Token request](#615-token-request)
     - [6.1.6 Credential request](#616-credential-request)
     - [6.1.7 Storage](#617-storage)
@@ -50,34 +50,34 @@ Date: 09 December 2026
     - [6.2.2 Credential Offer creation](#622-credential-offer-creation)
     - [6.2.3 Credential Offer delivery and Wallet invocation](#623-credential-offer-delivery-and-wallet-invocation)
     - [6.2.4 WU processes the offer](#624-wu-processes-the-offer)
-    - [6.2.5 authorization and token exchange (authorization Code grant)](#625-authorization-and-token-exchange-authorization-code-grant)
-    - [6.2.6 Token request (Pre-authorized Code grant)](#626-token-request-pre-authorized-code-grant)
+    - [6.2.5 Authorisation and token exchange (Authorisation Code grant)](#625-authorisation-and-token-exchange-authorisation-code-grant)
+    - [6.2.6 Token request (Pre-Authorised Code grant)](#626-token-request-pre-authorised-code-grant)
     - [6.2.7 Credential Request, validation and storage](#627-credential-request-validation-and-storage)
   - [6.3 Deferred Credential Request](#63-deferred-credential-request)
   - [6.4 Re-issuance Flow](#64-re-issuance-flow)
     - [6.4.1 Re-issuance triggers](#641-re-issuance-triggers)
     - [6.4.2 Re-issuance using the Refresh Token grant](#642-re-issuance-using-the-refresh-token-grant)
-    - [6.4.3 Fallback to the full authorization flow](#643-fallback-to-the-full-authorization-flow)
+    - [6.4.3 Fallback to the full authorisation flow](#643-fallback-to-the-full-authorisation-flow)
   - [6.5 M2M - Wallet-initiated Issuance Flow](#65-m2m---wallet-initiated-issuance-flow)
     - [6.5.1 Configuration and discovery](#651-configuration-and-discovery)
     - [6.5.2 User selects credential](#652-user-selects-credential)
-    - [6.5.3 Interactive Authorization flow](#653-interactive-authorization-flow)
-    - [6.5.4 Intermediate Authorization Challenge Request](#654-intermediate-authorization-challenge-request)
+    - [6.5.3 Interactive Authorisation flow](#653-interactive-authorisation-flow)
+    - [6.5.4 Intermediate Authorisation Challenge Request](#654-intermediate-authorisation-challenge-request)
     - [6.5.5 Token request](#655-token-request)
     - [6.5.6 Credential request](#656-credential-request)
-    - [6.5.7 Storage](#617-storage)
+    - [6.5.7 Storage](#657-storage)
   - [6.6 M2M - Issuer-initiated Issuance via Credential Offer](#66-m2m---issuer-initiated-issuance-via-credential-offer)
     - [6.6.1 Issuance decision](#661-issuance-decision)
     - [6.6.2 Credential Offer creation](#662-credential-offer-creation)
     - [6.6.3 Credential Offer delivery and Wallet invocation](#663-credential-offer-delivery-and-wallet-invocation)
     - [6.6.4 WU processes the offer](#664-wu-processes-the-offer)
-    - [6.6.5 authorization and token exchange (authorization Code grant)](#665-authorization-and-token-exchange-authorization-code-grant)
-    - [6.6.6 Token request (Pre-authorized Code grant)](#666-token-request-pre-authorized-code-grant)
+    - [6.6.5 Authorisation and token exchange (Authorisation Code grant)](#665-authorisation-and-token-exchange-authorisation-code-grant)
+    - [6.6.6 Token request (Pre-Authorised Code grant)](#666-token-request-pre-authorised-code-grant)
     - [6.6.7 Credential Request, validation and storage](#667-credential-request-validation-and-storage)
 - [7. Normative Requirements](#7-normative-requirements)
   - [7.1 Common requirements (WU and Issuer)](#71-common-requirements-wu-and-issuer)
   - [7.2 Credential Offer](#72-credential-offer)
-  - [7.3 authorization Endpoint and PAR](#73-authorization-endpoint-and-par)
+  - [7.3 Authorisation Endpoint and PAR](#73-authorisation-endpoint-and-par)
   - [7.4 Token Endpoint and Wallet Attestation](#74-token-endpoint-and-wallet-attestation)
   - [7.5 Credential Endpoint](#75-credential-endpoint)
   - [7.6 Deferred Credential Endpoint](#76-deferred-credential-endpoint)
@@ -123,8 +123,8 @@ The aim is to ensure that Wallet Units and Credential Issuers within the WE BUIL
 This specification focuses **only on issuance**. Presentation, verification of requirements, and trust management are out of scope and covered in separate documents. The document is used to build the WE BUILD Interoperability Test Bed Plus (ITB+) [4].
 
 > [!NOTE]
-> **OpenID4VCI 1.1 introduces the mechanism of 'Interactive Authorization', designed to provide a comprehensive user experience for mobile apps (EUDI wallets). This mechanism also serves as an effective solution for M2M (machine-to-machine) communication.<br/><br/>
-However, an official ADR (Architectural Decision Record) decision regarding the adoption of OpenID4VCI 1.1 and 'Interactive Authorization' is still pending.<br/><br/>
+> **OpenID4VCI 1.1 introduces the mechanism of 'Interactive Authorisation', designed to provide a comprehensive user experience for mobile apps (EUDI wallets). This mechanism also serves as an effective solution for M2M (machine-to-machine) communication.<br/><br/>
+However, an official ADR (Architectural Decision Record) decision regarding the adoption of OpenID4VCI 1.1 and 'Interactive Authorisation' is still pending.<br/><br/>
 To ensure M2M support can be provided in anticipation of that decision, this conformance specification has been prepared accordingly.
 Pending this decision, the implementation of this functionality (section 6.5, 6.6, 7.9 and 8.8) is OPTIONAL. Issuers and (business) wallet providers who find it beneficial to implement this feature are free to do so, but are not yet required to.**
 
@@ -136,17 +136,17 @@ This specification defines:
 * A profile of OpenID4VCI for issuing SD-JWT-VC credentials
 * Requirements for:
     * Wallets that receive credentials
-    * Credential Issuers and their authorization Servers
+    * Credential Issuers and their Authorisation Servers
 * Support for:
     * Wallet-initiated issuance
     * Re-issuance of previously issued attestations
-    * Issuer-initiated issuance via Credential Offer, using the authorization Code grant or the Pre-authorized Code grant
+    * Issuer-initiated issuance via Credential Offer, using the Authorisation Code grant or the Pre-Authorised Code grant
     * The area of ​​application is browser-mediated and machine-to-machine (M2M) flows.
 
 This document describes:
 
 * Protocol flows for high assurance issuance
-* Interfaces and endpoints, including Wallet invocation, Credential Offer, Pushed authorization Requests (PAR), Token Endpoint, Credential Endpoint and metadata
+* Interfaces and endpoints, including Wallet invocation, Credential Offer, Pushed Authorisation Requests (PAR), Token Endpoint, Credential Endpoint and metadata
 
 # 3. Normative Language
 
@@ -159,24 +159,24 @@ This specification uses the following roles:
 * **Wallet Unit (WU):** A client application or component acting on behalf of the Holder to obtain and store Verifiable Credentials.
 * **Holder:** The subject or representative of the subject who controls the Wallet Unit.
 * **Attestation Provider (Issuer):** The entity that decides to issue Verifiable Credentials and controls issuance policy.
-* **authorization Server (AS):** The OAuth 2.0 and OpenID provider responsible for authenticating the user and issuing tokens for the Issuer. It may be co-located with the Issuer.
+* **Authorisation Server (AS):** The OAuth 2.0 and OpenID provider responsible for authenticating the user and issuing tokens for the Issuer. It may be co-located with the Issuer.
 
 
 # 5. Protocol Overview
 
-The WE BUILD issuance profile is based on the OAuth 2.0 authorization Code Flow and the OpenID4VCI Pre-authorized Code Flow (grant type `urn:ietf:params:oauth:grant-type:pre-authorized_code`) with the following mandatory features:
+The WE BUILD issuance profile is based on the OAuth 2.0 Authorisation Code Flow and the OpenID4VCI Pre-Authorised Code Flow (grant type `urn:ietf:params:oauth:grant-type:pre-authorized_code`) with the following mandatory features:
 
-* authorization Code Flow for Wallet-initiated and Issuer-initiated issuance, and Pre-authorized Code Flow for Issuer-initiated issuance (See NOTES **CS01_02**, **CS01_03**, **CS01_04**,**CS01_05** and **CS01_07**)
+* Authorisation Code Flow for Wallet-initiated and Issuer-initiated issuance, and Pre-Authorised Code Flow for Issuer-initiated issuance (See NOTES **CS01_02**, **CS01_03**, **CS01_04**,**CS01_05** and **CS01_07**)
 * OpenID4VCI SD-JWT-VC credential format profile (See NOTE **CS01_01**)
 * Sender-constrained tokens, for example, using Demonstration of Proof of Possession (DPoP) or mutual TLS
-* PKCE with `S256` code challenge method for all authorization requests (authorization Code Flow)
-* Pushed authorization Requests (PAR) for all authorization requests (authorization Code Flow; the Pre-authorized Code Flow does not use the authorization Endpoint and therefore involves no authorization request)
-* Wallet Unit Attestation (WUA = WIA + KA), per ARF 2.9 [6] and TS-03 [5] and profiled in CS-04 [7]: the WIA is used for client authentication at the PAR and Token endpoints (authorization Code Flow) or at the Token endpoint (Pre-authorized Code Flow), and the KA for key binding at the Credential Endpoint
+* PKCE with `S256` code challenge method for all authorisation requests (Authorisation Code Flow)
+* Pushed Authorisation Requests (PAR) for all authorisation requests (Authorisation Code Flow; the Pre-Authorised Code Flow does not use the Authorisation Endpoint and therefore involves no authorisation request)
+* Wallet Unit Attestation (WUA = WIA + KA), per ARF 2.9 [6] and TS-03 [5] and profiled in CS-04 [7]: the WIA is used for client authentication at the PAR and Token endpoints (Authorisation Code Flow) or at the Token endpoint (Pre-Authorised Code Flow), and the KA for key binding at the Credential Endpoint
 
 Issuance can be:
 
 * **Wallet-initiated**: the Holder starts from the (B)WU and selects a credential type
-* **Issuer-initiated**: the Issuer provides a **Credential Offer** that the (B)WU consumes, using either the authorization Code grant or the Pre-authorized Code grant
+* **Issuer-initiated**: the Issuer provides a **Credential Offer** that the (B)WU consumes, using either the Authorisation Code grant or the Pre-Authorised Code grant
 
 Both modes are required in this profile.
 
@@ -184,19 +184,19 @@ Both modes are required in this profile.
 > **CS01_01**: ISO18013-5 and ISO18013-7 will be supported in subsequent versions, based on use-case requirements.
 
 > [!NOTE]
-> **CS01_02**: HAIP [2] mandates only the authorization Code Flow. Support for the Pre-authorized Code Flow is a WE BUILD extension profiled directly on OpenID4VCI [1], for Issuer-initiated use cases where the Issuer has authenticated the Holder and prepared the issuance before the Wallet interaction starts; it is therefore used for Issuer-initiated issuance only (section 7.1).
+> **CS01_02**: HAIP [2] mandates only the Authorisation Code Flow. Support for the Pre-Authorised Code Flow is a WE BUILD extension profiled directly on OpenID4VCI [1], for Issuer-initiated use cases where the Issuer has authenticated the Holder and prepared the issuance before the Wallet interaction starts; it is therefore used for Issuer-initiated issuance only (section 7.1).
 
 > [!NOTE]
-> **CS01_03**: OpenID4VCI [1] makes the Transaction Code (`tx_code`) OPTIONAL at the protocol level, but section 13.6.1 states that Pre-authorized Code replay "must be prevented using other means" and names the Transaction Code as the single mitigation the design facilitates for that purpose. The other controls available in this profile, namely short-lived single-use codes and WIA client authentication, restrict redemption to attested Wallet Units but do not bind the code to the intended Holder (NOTE **CS01_04**). This profile therefore REQUIRES a Transaction Code by default for Credential Offers that use the Pre-authorized Code grant, delivered via a channel separate from the Credential Offer (sections 7.2 and 7.4). The Transaction Code MAY be omitted only for Credential Offers delivered same-device, within a session in which the Issuer has authenticated the Holder, and using a Pre-authorized Code with a lifetime of no more than 5 minutes (section 7.2). Same-device delivery removes the shoulder-surfing attack described in OpenID4VCI [1] section 13.6.1, but it does not prevent the interception of the Credential Offer link, for example by another app that registers the `openid-credential-offer://` scheme, or the leakage of that link. WIA client authentication does not mitigate these attacks (NOTE **CS01_04**). This profile accepts this residual risk for the short lifetime of the Pre-authorized Code.
+> **CS01_03**: OpenID4VCI [1] makes the Transaction Code (`tx_code`) OPTIONAL at the protocol level, but section 13.6.1 states that Pre-Authorised Code replay "must be prevented using other means" and names the Transaction Code as the single mitigation the design facilitates for that purpose. The other controls available in this profile, namely short-lived single-use codes and WIA client authentication, restrict redemption to attested Wallet Units but do not bind the code to the intended Holder (NOTE **CS01_04**). This profile therefore REQUIRES a Transaction Code by default for Credential Offers that use the Pre-Authorised Code grant, delivered via a channel separate from the Credential Offer (sections 7.2 and 7.4). The Transaction Code MAY be omitted only for Credential Offers delivered same-device, within a session in which the Issuer has authenticated the Holder, and using a Pre-Authorised Code with a lifetime of no more than 5 minutes (section 7.2). Same-device delivery removes the shoulder-surfing attack described in OpenID4VCI [1] section 13.6.1, but it does not prevent the interception of the Credential Offer link, for example by another app that registers the `openid-credential-offer://` scheme, or the leakage of that link. WIA client authentication does not mitigate these attacks (NOTE **CS01_04**). This profile accepts this residual risk for the short lifetime of the Pre-Authorised Code.
 
 > [!NOTE]
-> **CS01_04**: The Pre-authorized Code Flow provides no PKCE-like mechanism to protect the Pre-authorized Code. Unlike the authorization code, which is bound to the WU session via PKCE and to the DPoP key via `dpop_jkt` at PAR (section 7.3), the Pre-authorized Code is not bound to a session or key, so anyone who obtains a valid code can attempt to redeem it (OpenID4VCI [1], section 13.6.1). The WIA client authentication required at the Token Endpoint (section 7.4) restricts redemption to attested Wallet Units but does not bind the code to the intended Holder: an attacker who obtains the code, for example by scanning a QR code over the Holder's shoulder, can redeem it in their own attested Wallet Unit. Pre-authorized Codes are therefore short-lived and single-use (section 7.2), and a Transaction Code is REQUIRED to bind the code to the Holder unless the conditions in section 7.2 apply (NOTE **CS01_03**).
+> **CS01_04**: The Pre-Authorised Code Flow provides no PKCE-like mechanism to protect the Pre-Authorised Code. Unlike the authorisation code, which is bound to the WU session via PKCE and to the DPoP key via `dpop_jkt` at PAR (section 7.3), the Pre-Authorised Code is not bound to a session or key, so anyone who obtains a valid code can attempt to redeem it (OpenID4VCI [1], section 13.6.1). The WIA client authentication required at the Token Endpoint (section 7.4) restricts redemption to attested Wallet Units but does not bind the code to the intended Holder: an attacker who obtains the code, for example by scanning a QR code over the Holder's shoulder, can redeem it in their own attested Wallet Unit. Pre-Authorised Codes are therefore short-lived and single-use (section 7.2), and a Transaction Code is REQUIRED to bind the code to the Holder unless the conditions in section 7.2 apply (NOTE **CS01_03**).
 
 > [!NOTE]
-> **CS01_05**: OpenID4VCI [1] section 13.6.2 describes a Transaction Code phishing attack, in which an attacker operating a Credential Issuer site induces the Holder to enter into the Wallet a Transaction Code issued by an unrelated service, such as a payment service, and thereby obtains access to that service. OpenID4VCI RECOMMENDS that Wallets interact with trusted Credential Issuers only, and states that the Wallet MAY show the End-User the Credential Issuer endpoint before the Transaction Code is sent. Where a Transaction Code is used for the Pre-authorized Code grant (NOTE **CS01_03**), both mitigations are profiled as normative requirements in section 7.2.
+> **CS01_05**: OpenID4VCI [1] section 13.6.2 describes a Transaction Code phishing attack, in which an attacker operating a Credential Issuer site induces the Holder to enter into the Wallet a Transaction Code issued by an unrelated service, such as a payment service, and thereby obtains access to that service. OpenID4VCI RECOMMENDS that Wallets interact with trusted Credential Issuers only, and states that the Wallet MAY show the End-User the Credential Issuer endpoint before the Transaction Code is sent. Where a Transaction Code is used for the Pre-Authorised Code grant (NOTE **CS01_03**), both mitigations are profiled as normative requirements in section 7.2.
 
 > [!NOTE]
-> **CS01_06**: The authorization request has no `nonce` parameter. OAuth 2.0 and OpenID4VCI [1] section 5.1 do not define one for this request. RFC 9126 [10] section 7.5 names PKCE, a unique `state` or the OIDC `nonce` as alternative ways to prevent request URI swapping, and this profile requires both PKCE with `S256` and `state`.
+> **CS01_06**: The authorisation request has no `nonce` parameter. OAuth 2.0 and OpenID4VCI [1] section 5.1 do not define one for this request. RFC 9126 [10] section 7.5 names PKCE, a unique `state` or the OIDC `nonce` as alternative ways to prevent request URI swapping, and this profile requires both PKCE with `S256` and `state`.
 
 > [!NOTE]
 > **CS01_07**: Issuance can take place to the EUDI Wallet and to the EB Wallet (EBW). The EUDI Wallet resides on the holder's mobile device. The EBW is a server-based application. The EUDI Wallet is invoked using the custom scheme "eu-eaa-offer://" ([11] section 4.1 requirement GEN-REQ-4.1-06). Since the EBW is a server-based application, it is invoked using the standard "https://" scheme.
@@ -211,14 +211,14 @@ This section presents the flows as text-based sequence descriptions.
 Before discussing the various options, it is useful to outline a number of underlying principles and key considerations.
 
 OpenID4VCI 1.1 [14] introduces a mechanism that enables native communication between the wallet and the issuer. In this context, native means direct communication, without browser intervention.
-This mechanism is designed to support applications that wish to manage the user authorization process via a native experience. However, it also offers opportunities for machine-to-machine (M2M) communication, as this type of interaction also takes place without browser intervention.
-This mechanism is called 'Interactive Authorization'.
+This mechanism is designed to support applications that wish to manage the user authorisation process via a native experience. However, it also offers opportunities for machine-to-machine (M2M) communication, as this type of interaction also takes place without browser intervention.
+This mechanism is called 'Interactive Authorisation'.
 
 As a consequence there are two ways for the wallet to obtain an access token, provided that this functionality is supported:
 * the browser-mediated route - communication via the front-channel, 
-* the native route, called 'Interactive Authorization' - communication via the back-channel. 
+* the native route, called 'Interactive Authorisation' - communication via the back-channel. 
 
-The authorization server indicates in its metadata whether 'Interactive Authorization' is supported, but it is at all times the wallet that decides whether it wishes to use it. This applies to both wallet-initiated and issuer-initiated scenarios.
+The Authorisation server indicates in its metadata whether 'Interactive Authorisation' is supported, but it is at all times the wallet that decides whether it wishes to use it. This applies to both wallet-initiated and issuer-initiated scenarios.
 
 Furthermore, in the issuer-initiated scenario, the method by which the credential offer is presented to the wallet is also a relevant factor. The following options can be identified:
 1. fully interactive - user interaction involved on both sides (issuer and wallet);
@@ -229,7 +229,7 @@ The first point applies to both the EUDI Wallet and EBW. In this case the creden
 Two and three apply exclusively to EBW. In that case, it is preferable to present the credential offer via the back-channel, allowing the process on the EBW side to be fully automated.<br/>The mirrored variant of three is not taken into account, as it falls under the category 'wallet-initiated'.
 
 > [!NOTE]
->Issuers must be aware that in case of 'Interactive Authorization' it is not possible for the authorization server to perform browser-based redirects if its internal operations require them.
+>Issuers must be aware that in case of 'Interactive Authorisation' it is not possible for the Authorisation server to perform browser-based redirects if its internal operations require them.
 
 
 ## 6.1 Wallet-initiated Issuance Flow
@@ -244,10 +244,10 @@ The starting point for wallet-initiated flows is that the WU possesses the Issue
 1. The WU retrieves Issuer metadata, which includes:
     * Credential Issuer metadata
     * Mapping between credential types and `scope` values
-	* The name of one or more OAuth 2.0 Authorization servers
+	* The name of one or more OAuth 2.0 Authorisation servers
 
-2. The WU retrieves Issuer's Authorization Server metadata, which includes:
-    *  `authorization_endpoint`: REQUIRED.<br/>The URL where the WU redirects the user to log in and grant authorization (default behavior. Pattern 'browser-mediated interactive flow').
+2. The WU retrieves Issuer's Authorisation Server metadata, which includes:
+    *  `authorization_endpoint`: REQUIRED.<br/>The URL where the WU redirects the user to log in and grant authorisation (default behavior. Pattern 'browser-mediated interactive flow').
     * `scopes_supported`: A list of the access scopes that the server supports.
 
 ### 6.1.2 User selects credential
@@ -255,24 +255,24 @@ The starting point for wallet-initiated flows is that the WU possesses the Issue
 1. The Holder chooses a credential type, for example, a PID, QEAA or business credential.
 2. The WU selects the appropriate Issuer and the corresponding `scope` value.
 
-### 6.1.3 Pushed authorization Request (PAR)
+### 6.1.3 Pushed Authorisation Request (PAR)
 
-1. The WU constructs an authorization request containing, at a minimum:
+1. The WU constructs an authorisation request containing, at a minimum:
 	* `client_id`
  	* `scope` identifying the credential type
 	* `code_challenge` using PKCE `S256`
  	* `redirect_uri`
     * `response_type=code`
     * `state`
-2. The WU sends this request to Issuer's authorization server's PAR endpoint, with client authentication bound to the (B)WUA depending on the type of wallet used (EUDI wallet: WUA; EBW: BWUA).
+2. The WU sends this request to Issuer's Authorisation server's PAR endpoint, with client authentication bound to the (B)WUA depending on the type of wallet used (EUDI wallet: WUA; EBW: BWUA).
 3. The PAR endpoint returns a `request_uri` and a validity period.
 
-### 6.1.4 User authorization
+### 6.1.4 User authorisation
 
-1. The WU directs (redirect) the Holder’s user-agent to the authorization endpoint with the `request_uri` obtained from PAR.
+1. The WU directs (redirect) the Holder’s user-agent to the Authorisation endpoint with the `request_uri` obtained from PAR.
 2. The Holder authenticates to the AS in accordance with Issuer’s policy.<br/>For instance retrieving data from the wallet using OpenID4VP [12].
 3. The Holder consents to the issuance of the requested credential.
-4. The AS redirects back to the WU with an authorization `code` and `state`.
+4. The AS redirects back to the WU with an authorisation `code` and `state`.
 
 ### 6.1.5 Token request
 
@@ -289,7 +289,7 @@ The starting point for wallet-initiated flows is that the WU possesses the Issue
 ### 6.1.6 Credential request
 
 1. The WU sends a request to the Credential Endpoint containing:
-	* `Authorization: ~Bearer~ DPoP {access_token}`
+	* `Authorization: DPoP {access_token}`
  	* the requested credential format (SD-JWT-VC; see NOTE **CS01_01**)
   	* a `proof` object using the `JWT` proof type that binds the credential to the WU’s subject key
 
@@ -311,9 +311,9 @@ The starting point for wallet-initiated flows is that the WU possesses the Issue
 
 **Actors**: Holder, WU, Issuer (AS and Credential Issuer).
 
-Issuer-initiated issuance always starts from a **Credential Offer**. The offer carries the `authorization_code` grant, the `urn:ietf:params:oauth:grant-type:pre-authorized_code` grant, or both (section 8.2). Sections 6.2.1 to 6.2.4 are common to both grants. The flows diverge only at the token step, 6.2.5 for the authorization Code grant and 6.2.6 for the Pre-authorized Code grant, and converge again at 6.2.7.
+Issuer-initiated issuance always starts from a **Credential Offer**. The offer carries the `authorization_code` grant, the `urn:ietf:params:oauth:grant-type:pre-authorized_code` grant, or both (section 8.2). Sections 6.2.1 to 6.2.4 are common to both grants. The flows diverge only at the token step, 6.2.5 for the Authorisation Code grant and 6.2.6 for the Pre-Authorised Code grant, and converge again at 6.2.7.
 
-Where the Pre-authorized Code grant is used, the Issuer authenticates the Holder and prepares the issuance **before** the Wallet interaction starts. That grant does not use the authorization Endpoint or PAR: the WU exchanges the Pre-authorized Code for an Access Token directly at the Token Endpoint (OpenID4VCI [1], Pre-Authorized Code Flow). Because there is no authorization request, no PKCE-like mechanism protects the Pre-authorized Code (see NOTE **CS01_04**).
+Where the Pre-Authorised Code grant is used, the Issuer authenticates the Holder and prepares the issuance **before** the Wallet interaction starts. That grant does not use the Authorisation Endpoint or PAR: the WU exchanges the Pre-Authorised Code for an Access Token directly at the Token Endpoint (OpenID4VCI [1], Pre-Authorized Code Flow). Because there is no authorisation request, no PKCE-like mechanism protects the Pre-Authorised Code (see NOTE **CS01_04**).
 
 ### 6.2.1 Issuance decision
 
@@ -335,7 +335,7 @@ The EBWOID (or legal name) will be used to retrieve the business wallet’s cred
      * `authorization_code`, optionally with `issuer_state`
      * `urn:ietf:params:oauth:grant-type:pre-authorized_code`, containing a short-lived, single-use `pre-authorized_code` and, unless the conditions in section 7.2 apply, a `tx_code` object
 
-2. Where the offer uses the Pre-authorized Code grant with a `tx_code` object, the Issuer generates the Transaction Code and delivers it to the Holder via a channel **separate** from the Credential Offer, for example, by text message or email (section 7.2, NOTE **CS01_03**).
+2. Where the offer uses the Pre-Authorised Code grant with a `tx_code` object, the Issuer generates the Transaction Code and delivers it to the Holder via a channel **separate** from the Credential Offer, for example, by text message or email (section 7.2, NOTE **CS01_03**).
 
 ### 6.2.3 Credential Offer delivery and Wallet invocation
 
@@ -363,29 +363,29 @@ Credential Offers without a `tx_code` object MUST NOT be delivered as a QR code 
 3.	The WU parses the offer and determines:
    * Issuer base URL
    * the offered `credential_configuration_ids`
-   * which grant type(s) the offer carries, and for the Pre-authorized Code grant the `pre-authorized_code` and the `tx_code` requirements (`input_mode`, `length`, `description`)
+   * which grant type(s) the offer carries, and for the Pre-Authorised Code grant the `pre-authorized_code` and the `tx_code` requirements (`input_mode`, `length`, `description`)
 
-4. The WU retrieves Issuer metadata and resolves each `credential_configuration_ids` value against `credential_configurations_supported`, obtaining the credential type and, for the authorization Code grant, the `scope` value to use in the authorization request (section 7.7).
+4. The WU retrieves Issuer metadata and resolves each `credential_configuration_ids` value against `credential_configurations_supported`, obtaining the credential type and, for the Authorisation Code grant, the `scope` value to use in the authorisation request (section 7.7).
 
 5. The WU displays the offer to the Holder and asks for confirmation to proceed.
 
-### 6.2.5 authorization and token exchange (authorization Code grant)
+### 6.2.5 Authorisation and token exchange (Authorisation Code grant)
 
-1. The WU initiates the authorization Code Flow using PAR as defined in Section 6.1, using the `scope` values resolved in 6.2.4 and including `issuer_state` unchanged where the offer provided one.
+1. The WU initiates the Authorisation Code Flow using PAR as defined in Section 6.1, using the `scope` values resolved in 6.2.4 and including `issuer_state` unchanged where the offer provided one.
 
-2. The remainder of the flow, including authorization, token request, credential request and storage, is identical to the Wallet-initiated flow.
+2. The remainder of the flow, including authorisation, token request, credential request and storage, is identical to the Wallet-initiated flow.
 
-### 6.2.6 Token request (Pre-authorized Code grant)
+### 6.2.6 Token request (Pre-Authorised Code grant)
 
 1. Where the offer contains a `tx_code` object, the WU prompts the Holder to enter the Transaction Code received from the Issuer, rendering the input screen according to the `tx_code` object and displaying its `description` where present. Before submitting, the WU displays the Credential Issuer endpoint to which the Transaction Code will be sent (section 7.2, NOTE **CS01_05**).
 
-2. The WU sends a token request directly to the Token Endpoint, without any prior authorization Endpoint or PAR interaction, including:
+2. The WU sends a token request directly to the Token Endpoint, without any prior Authorisation Endpoint or PAR interaction, including:
    * `grant_type=urn:ietf:params:oauth:grant-type:pre-authorized_code`
    * `pre-authorized_code` from the Credential Offer
    * `tx_code` entered by the Holder, where the offer contains a `tx_code` object
    * client authentication using (B)WUA (EUDI wallet: WUA; EBW: BWUA).
 
-3. The Token Endpoint validates the Pre-authorized Code and, where one was required, the Transaction Code, and returns:
+3. The Token Endpoint validates the Pre-Authorised Code and, where one was required, the Transaction Code, and returns:
    * sender-constrained `access_token`
    * optional `refresh_token` for credential refresh
 
@@ -393,7 +393,7 @@ Credential Offers without a `tx_code` object MUST NOT be delivered as a QR code 
 
 The Wallet sends a Credential Request (or Batch Request) to the Credential Endpoint, including:
 
-* `Authorization: ~Bearer~ DPoP {access_token}`
+* `Authorization: DPoP {access_token}`
 * SD‑JWT‑VC configuration
 * `proof` object
 
@@ -443,7 +443,7 @@ The primary re-issuance mechanism is the OpenID4VCI Refresh Token grant at the T
    * `grant_type=refresh_token`
    * the `refresh_token` issued during the previous exchange
    * a DPoP proof using the key to which the refresh token is bound
-   * cclient authentication using the (B)WUA, as at the original Token Request (section 7.4)
+   * client authentication using the (B)WUA, as at the original Token Request (section 7.4)
 4. The Token Endpoint validates the refresh token, the DPoP proof and the (B)WUA, verifies that re-issuance is to the same WU as the existing attestation, and returns:
    * a new sender-constrained `access_token`
    * a rotated `refresh_token` for the next re-issuance
@@ -451,11 +451,11 @@ The primary re-issuance mechanism is the OpenID4VCI Refresh Token grant at the T
 6. The Issuer returns the re-issued attestation in the profiled credential format.
 7. The WU validates and stores the re-issued attestation, compares its attribute values with those of the existing attestation and notifies the User of any differences, and deletes the replaced attestation after successful re-issuance (section 7.8).
 
-Because no authorization code is involved, no front-channel User interaction takes place in this flow.
+Because no authorisation code is involved, no front-channel User interaction takes place in this flow.
 
-### 6.4.3 Fallback to the full authorization flow
+### 6.4.3 Fallback to the full authorisation flow
 
-Where no valid refresh token exists, or the authorization Server requires re-authentication (for example, after attribute value changes), the WU falls back to the full authorization Code Flow (section 6.1) or processes a new Credential Offer (section 6.2). The remainder of the flow, including authorization, token request, credential request and storage, is identical to those flows.
+Where no valid refresh token exists, or the Authorisation Server requires re-authentication (for example, after attribute value changes), the WU falls back to the full Authorisation Code Flow (section 6.1) or processes a new Credential Offer (section 6.2). The remainder of the flow, including authorisation, token request, credential request and storage, is identical to those flows.
 
 > [!NOTE]
 > CS01_02: Batch issuance and batch re-issuance per ARF 2.9 [6] and the Discussion Paper for Topic B [9] will be specified in a subsequent version of this document.
@@ -476,26 +476,26 @@ The starting point for wallet-initiated flows is that the WU possesses the Issue
 1. The WU retrieves Issuer metadata, which includes:
     * Credential Issuer metadata
     * Mapping between credential types and `scope` values
-	* The name of one or more OAuth 2.0 Authorization servers
+	* The name of one or more OAuth 2.0 Authorisation servers
 
-2. The WU retrieves Issuer's Authorization Server metadata, which includes:
-    *  `require_interactive_authorization`: OPTIONAL.<br/>A boolean indicating whether the authorization server only accepts Interactive Authorization for credential issuance. If omitted, the default value is false.<br/>This parameter MUST NOT be present if `authorization_challenge_endpoint` is omitted.<br/>Note that the presence of authorization_challenge_endpoint is sufficient for a WU to determine that it can use Interactive Authorization.
-    * `authorization_challenge_endpoint`: OPTIONAL.<br/>The authorization challenge endpoint is an HTTP API at the authorization server that accepts HTTP POST requests with parameters in the HTTP request message body using the application/x-www-form-urlencoded format.
+2. The WU retrieves Issuer's Authorisation Server metadata, which includes:
+    *  `require_interactive_authorization`: OPTIONAL.<br/>A boolean indicating whether the Authorisation server only accepts Interactive Authorisation for credential issuance. If omitted, the default value is false.<br/>This parameter MUST NOT be present if `authorization_challenge_endpoint` is omitted.<br/>Note that the presence of authorization_challenge_endpoint is sufficient for a WU to determine that it can use Interactive Authorisation.
+    * `authorization_challenge_endpoint`: OPTIONAL.<br/>The `authorization_challenge_endpoint` is an HTTP API at the Authorisation server that accepts HTTP POST requests with parameters in the HTTP request message body using the application/x-www-form-urlencoded format.
     * `scopes_supported`: A list of the access scopes that the server supports.
 
-`authorization_challenge_endpoint` ('Interactive Authorization') is therefore the alternative to `authorization_endpoint` (browser-mediated). Use of `authorization_endpoint` requires communication via the front-channel, whereas `authorization_challenge_endpoint` provides the functionality via the back-channel.
+`authorization_challenge_endpoint` ('Interactive Authorisation') is therefore the alternative to `authorization_endpoint` (browser-mediated). Use of `authorization_endpoint` requires communication via the front-channel, whereas `authorization_challenge_endpoint` provides the functionality via the back-channel.
 
 ### 6.5.2 User selects credential
 
 1. The Holder chooses a credential type, for example, a PID, QEAA or business credential.
 2. The WU selects the appropriate Issuer and the corresponding `scope` value.
 
-### 6.5.3 Interactive Authorization flow
+### 6.5.3 Interactive Authorisation flow
 
-Interaction occurs directly between the WU and Issuer's authorization server rather than being intermediated by a browser.
-The WU selected this method based on the presence of the parameter `authorization_challenge_endpoint` in Issuer's authorization server metadata. By doing so, the WU indicates a preference for back-channel communication.<br/>It is up to the Issuer's authorization server to decide whether to accommodate this or to enforce front-channel communication instead. After all, according to Issuer's authorization server, there may be reasons why 'front-channel' communication is more suitable for the specific case (e.g. additional user input is required or various cards are needed from both the EUDI wallet and EBW).
+Interaction occurs directly between the WU and Issuer's Authorisation server rather than being intermediated by a browser.
+The WU selected this method based on the presence of the parameter `authorization_challenge_endpoint` in Issuer's Authorisation server metadata. By doing so, the WU indicates a preference for back-channel communication.<br/>It is up to the Issuer's Authorisation server to decide whether to accommodate this or to enforce front-channel communication instead. After all, according to Issuer's Authorisation server, there may be reasons why 'front-channel' communication is more suitable for the specific case (e.g. additional user input is required or various cards are needed from both the EUDI wallet and EBW).
 
-The WU constructs an authorization request containing, at a minimum:
+The WU constructs an authorisation request containing, at a minimum:
 	* `client_id`
  	* `scope` identifying the credential type
 	* `code_challenge` using PKCE `S256`
@@ -506,31 +506,31 @@ The WU constructs an authorization request containing, at a minimum:
     * `interaction_types_supported`, comma-separated list of strings indicating the types of interactions that the WU supports.
    	   * MUST contain the following value for M2M<br/>"urn:openid:dcp:ia:openid4vp_presentation"
    	   * MUST contain the following values in case of U2M<br/>"urn:openid:dcp:ia:openid4vp_presentation", "urn:openid:dcp:ia:auth_via_web"
-2. The WU sends this request to the Authorization server's authorization challenge endpoint (ACE), with client authentication bound to the BWUA (EBW).
-3. The authorization challenge endpoint response is either an authorization code or an error code.<br/>The following situations may occur:
+2. The WU sends this request to the Authorisation server's `authorization_challenge_endpoint` (ACE), with client authentication bound to the BWUA (EBW).
+3. The `authorization_challenge_endpoint` response is either an authorisation code or an error code.<br/>The following situations may occur:
 	* The data in the initial request is sufficient to grant access.
-		* The response is an authorization code.
+		* The response is an authorisation code.
 	* The data in the initial request is not sufficient to grant access.
  		* The response is an error code.
    			* `error` : "insufficient_authorization"
       		* `interaction_type_required`: "urn:openid:dcp:ia:openid4vp_presentation"
         	* `auth_session`: session_id voor binding subsequent requests to this session
          	* `openid4vp_request`
-  	* If the authorization server determines that authorization via the web (using a browser) is more appropriate, and if `interaction_type_required` contains the value "urn:openid:dcp:ia:auth_via_web"
+  	* If the Authorisation server determines that authorisation via the web (using a browser) is more appropriate, and if `interaction_type_required` contains the value "urn:openid:dcp:ia:auth_via_web"
  		* The response is an error code.
    			* `error` : "insufficient_authorization"
       		* `interaction_type_required`: "urn:openid:dcp:ia:auth_via_web"
         	* `request_uri`: "urn:ietf:params:oauth:request_uri:218swRPh4QX8ZfXKb413i936OxB"
-         	* `expires_in`<br/><br/>If the (initial) request contains `code_challenge`, the request can be stored, just like the PAR endpoint (6.1.3), and the request URI under which this authorization request is stored can be returned immediately (`request_uri`). Processing can then continue directly at 6.1.4 User authorization, else processing must continue at 6.1.3 Pushed authorization Request (PAR).<br/>
+         	* `expires_in`<br/><br/>If the (initial) request contains `code_challenge`, the request can be stored, just like the PAR endpoint (6.1.3), and the request URI under which this authorisation request is stored can be returned immediately (`request_uri`). Processing can then continue directly at 6.1.4 User authorisation, else processing must continue at 6.1.3 Pushed Authorisation Request (PAR).<br/>
 
 
-### 6.5.4 Intermediate Authorization Challenge Request
+### 6.5.4 Intermediate Authorisation Challenge Request
 
-1. The WU constructs an authorization request containing, at a minimum:
+1. The WU constructs an authorisation request containing, at a minimum:
 	* `auth_session`
  	* `openid4vp_response`<br/>this is the answer on a previous response (error, `interaction_type_required`: "urn:openid:dcp:ia:openid4vp_presentation")
-2. The WU sends this request to the Authorization server's authorization challenge endpoint (ACE), with client authentication bound to the BWUA (EBW).
-3. The authorization challenge endpoint response is either an authorization code or an error code. See above (6.5.4), except that initial must be read as intermediate.
+2. The WU sends this request to the Authorisation server's `authorization_challenge_endpoint` (ACE), with client authentication bound to the BWUA (EBW).
+3. The `authorization_challenge_endpoint` response is either an authorisation code or an error code. See above (6.5.4), except that initial must be read as intermediate.
 
 
 ### 6.5.5 Token request
@@ -555,15 +555,15 @@ This section provides support for the following processing operations:
 
 **Actors**: Holder, WU, Issuer (AS and Credential Issuer).
 
-Issuer-initiated issuance always starts from a **Credential Offer**. The offer carries the `authorization_code` grant, the `urn:ietf:params:oauth:grant-type:pre-authorized_code` grant, or both (section 8.2). Sections 6.2.1 to 6.2.4 are common to both grants. The flows diverge only at the token step, 6.2.5 for the authorization Code grant and 6.2.6 for the Pre-authorized Code grant, and converge again at 6.2.7.
+Issuer-initiated issuance always starts from a **Credential Offer**. The offer carries the `authorization_code` grant, the `urn:ietf:params:oauth:grant-type:pre-authorized_code` grant, or both (section 8.2). Sections 6.2.1 to 6.2.4 are common to both grants. The flows diverge only at the token step, 6.2.5 for the Authorisation Code grant and 6.2.6 for the Pre-Authorised Code grant, and converge again at 6.2.7.
 
-Where the Pre-authorized Code grant is used, the Issuer authenticates the Holder and prepares the issuance **before** the Wallet interaction starts. That grant does not use the authorization Endpoint or PAR: the WU exchanges the Pre-authorized Code for an Access Token directly at the Token Endpoint (OpenID4VCI [1], Pre-Authorized Code Flow). Because there is no authorization request, no PKCE-like mechanism protects the Pre-authorized Code (see NOTE **CS01_04**).
+Where the Pre-Authorised Code grant is used, the Issuer authenticates the Holder and prepares the issuance **before** the Wallet interaction starts. That grant does not use the Authorisation Endpoint or PAR: the WU exchanges the Pre-Authorised Code for an Access Token directly at the Token Endpoint (OpenID4VCI [1], Pre-Authorized Code Flow). Because there is no authorisation request, no PKCE-like mechanism protects the Pre-Authorised Code (see NOTE **CS01_04**).
 
-The following rules apply for using the Pre-authorized Code grant.
+The following rules apply for using the Pre-Authorised Code grant.
 
-**Fully automated mode** – i.e., no user interface on either the Issuer's side or the WU's side.<br/>The Pre-authorized Code grant type MUST NOT be used. The WU MUST always authenticate the Wallet Owner, allowing it to verify that neither the Wallet nor the EBWOID has been revoked.
+**Fully automated mode** – i.e., no user interface on either the Issuer's side or the WU's side.<br/>The Pre-Authorised Code grant type MUST NOT be used. The WU MUST always authenticate the Wallet Owner, allowing it to verify that neither the Wallet nor the EBWOID has been revoked.
 
-**Semi-automated mode** – i.e., a user interface on the Issuer's side, but no user interface on the WU's side.<br/>The Pre-authorized Code grant type MAY be used, but only if the Wallet Owner has already been authenticated by the WU during a preceding step. In this case, the Credential Offer MUST NOT include a Transaction Code (tx-code), as there is no user interaction on the WU's side.
+**Semi-automated mode** – i.e., a user interface on the Issuer's side, but no user interface on the WU's side.<br/>The Pre-Authorised Code grant type MAY be used, but only if the Wallet Owner has already been authenticated by the WU during a preceding step. In this case, the Credential Offer MUST NOT include a Transaction Code (tx-code), as there is no user interaction on the WU's side.
 
 ### 6.6.1 Issuance decision
 
@@ -598,7 +598,7 @@ If the lookup does not yield a `credential_offer_push_endpoint`, the business wa
 
 2. The Issuer sends the Credential Offer to the WU's `credential_offer_push_endpoint` over the back-channel (POST).
    * The Issuer MUST identify itself with Issuer Authentication. (Annex B).
-   * Because the Credential Offer Object is nog signed, the Credential Offer MUST be transferred by reference (use of `credential_offer_uri`).
+   * Because the Credential Offer Object is not signed, the Credential Offer MUST be transferred by reference (use of `credential_offer_uri`).
 
 If the WU determines that automated processing is not applicable to the case at hand, it MAY respond with an error (HTTP status code 403; see 6.6.4). In such a scenario, the Issuer MAY continue with 6.2.3, provided that the mode allows for this (semi-interactive/semi-automated (U2M)).
 
@@ -606,37 +606,40 @@ If the WU determines that automated processing is not applicable to the case at 
 
 1. The WU is triggered via the back-channel (POST) and receives the Credential Offer.
 
-   The Issuer expects the credential issuance to be processed automatically.<br/>The WU MUST therefore be able to accept a pushed Credential Offer without requiring any interaction from the Wallet Owner, provided that an approval rule exists for the authenticated Issuer and the credential type being offered.<br/>An exception applies to the re-issuance of an attestation that the Wallet Owner has previously accepted (see Section 6.4), which does not require an approval rule. All approval rules MUST be transparent to the Wallet Owner and remain under the Wallet Owner's control.<br/><br/>
-   If the WU accepts the credential offer, it MUST respond with HTTP status code 202 (Accepted).<br/>
-   If the WU, according to its policy, does not wish to process the credential in question via an automated (M2M) method, it MUST respond with an error (HTTP status code 403; see 6.6.3).
-
 2. The WU verifies the `ebw_issuer_assertion` with which the Issuer has identified itself. If one or more checks fail, the WU aborts the process.
 
 3. The WU retrieves the `credential_offer'.
-    
+
 4. The WU verifies that the `credential_issuer` value identifies a trusted Credential Issuer, and terminates processing otherwise (section 7.2, NOTE **CS01_05**).
 
 5. The WU parses the offer and determines:
    * Issuer base URL
    * the offered `credential_configuration_ids`
-   * which grant type(s) the offer carries, and for the Pre-authorized Code grant the `pre-authorized_code`.
+   * which grant type(s) the offer carries, and for the Pre-Authorised Code grant the `pre-authorized_code`.
 
-6. The WU retrieves Issuer metadata and resolves each `credential_configuration_ids` value against `credential_configurations_supported`, obtaining the credential type and, for the authorization Code grant, the `scope` value to use in the authorization request (section 7.7).
+6. The WU retrieves Issuer metadata and resolves each `credential_configuration_ids` value against `credential_configurations_supported`, obtaining the credential type and, for the Authorisation Code grant, the `scope` value to use in the authorisation request (section 7.7).
 
-### 6.6.5 authorization and token exchange (authorization Code grant)
+7. The WU verifies, based on it's policy, whether automated processing (M2M) is permitted for the authenticated Issuer and the credential type being offered.<br/>
+   * If the WU accepts the credential offer, it MUST respond with HTTP status code 202 (Accepted).<br/>
+   * If the WU, according to its policy, does not wish to process the credential in question via an automated (M2M) method, it MUST respond with an error (HTTP status code 403; see 6.6.3).
 
-1. The WU initiates the authorization Code Flow as defined in Section 6.5, using the `scope` values resolved in 6.6.4 and including `issuer_state` unchanged where the offer provided one.
+   The Issuer expects the credential issuance to be processed automatically.<br/>The WU MUST therefore be able to accept a pushed Credential Offer without requiring any interaction from the Wallet Owner, provided that an approval rule exists for the authenticated Issuer and the credential type being offered.<br/>An exception applies to the re-issuance of an attestation that the Wallet Owner has previously accepted (see Section 6.4), which does not require an approval rule. All approval rules MUST be transparent to the Wallet Owner and remain under the Wallet Owner's control.
 
-2. The remainder of the flow, including authorization, token request, credential request and storage, is identical to the M2M Wallet-initiated flow (section 6.5).
 
-### 6.6.6 Token request (Pre-authorized Code grant)
+### 6.6.5 Authorisation and token exchange (Authorisation Code grant)
 
-1. The WU sends a token request directly to the Token Endpoint, without any prior authorization Endpoint (ACE), including:
+1. The WU initiates the Authorisation Code Flow as defined in Section 6.5, using the `scope` values resolved in 6.6.4 and including `issuer_state` unchanged where the offer provided one.
+
+2. The remainder of the flow, including authorisation, token request, credential request and storage, is identical to the M2M Wallet-initiated flow (section 6.5).
+
+### 6.6.6 Token request (Pre-Authorised Code grant)
+
+1. The WU sends a token request directly to the Token Endpoint, without any prior Authorisation Endpoint (ACE), including:
    * `grant_type=urn:ietf:params:oauth:grant-type:pre-authorized_code`
    * `pre-authorized_code` from the Credential Offer
    * client authentication bound to the BWUA (EBW).
 
-3. The Token Endpoint validates the Pre-authorized Code and returns:
+3. The Token Endpoint validates the Pre-Authorised Code and returns:
    * sender-constrained `access_token`
    * optional `refresh_token` for credential refresh
 
@@ -644,7 +647,7 @@ If the WU determines that automated processing is not applicable to the case at 
 
 The Wallet sends a Credential Request (or Batch Request) to the Credential Endpoint, including:
 
-* `Authorization: ~Bearer~ DPoP {access_token}`
+* `Authorization: DPoP {access_token}`
 * SD‑JWT‑VC configuration
 * `proof` object
 
@@ -659,15 +662,15 @@ This section summarises the mandatory requirements for WE BUILD implementations.
 
 Both WU and Issuer **MUST**:
 
-1. Support the authorization Code Flow for Wallet-initiated and Issuer-initiated credential issuance. Grant types other than `authorization_code` and `urn:ietf:params:oauth:grant-type:pre-authorized_code` MUST NOT be used for credential issuance.
+1. Support the Authorisation Code Flow for Wallet-initiated and Issuer-initiated credential issuance. Grant types other than `authorization_code` and `urn:ietf:params:oauth:grant-type:pre-authorized_code` MUST NOT be used for credential issuance.
 2. Support the SD-JWT-VC credential format profile as defined for OpenID4VCI.
 3. Support sender-constrained tokens, for example, using DPoP or mutual TLS.
-4. Support PKCE with the `S256` code challenge method for all authorization requests.
+4. Support PKCE with the `S256` code challenge method for all authorisation requests.
 5. Use the (B)WUA ((B)WIA and KA) as defined in CS-04 [7] and CS-05[13];<br/>CS-04 is authoritative for WUA structure, validity, revocation and binding, and this specification references it rather than restating those rules. The same applies to CS-05, but in the context of the BWUA.
 
 WUs **MUST** additionally:
 
-1. Support the Pre-authorized Code Flow (grant type `urn:ietf:params:oauth:grant-type:pre-authorized_code`) for Issuer-initiated issuance, since a Wallet Unit does not control which grant type an Issuer offers.
+1. Support the Pre-Authorised Code Flow (grant type `urn:ietf:params:oauth:grant-type:pre-authorized_code`) for Issuer-initiated issuance, since a Wallet Unit does not control which grant type an Issuer offers.
 
 WUs (EBW) **MUST** additionally:
 
@@ -675,22 +678,22 @@ WUs (EBW) **MUST** additionally:
 
 Both WU (EBW) and Issuer **MAY**:
 
-1. Support the Interactive Authorization mechanism for M2M.<br/>Through this mechanism, the EB wallet can automatically request a verifiable credential.
+1. Support the Interactive Authorisation mechanism for M2M.<br/>Through this mechanism, the EB wallet can automatically request a verifiable credential.
 
 Issuers **MAY** additionally:
 
-1. Support the Pre-authorized Code Flow for Issuer-initiated issuance where the use case calls for it (NOTE **CS01_02**). Issuers that do so MUST meet the additional requirements in sections 7.2, 7.4 and 7.7.
+1. Support the Pre-Authorised Code Flow for Issuer-initiated issuance where the use case calls for it (NOTE **CS01_02**). Issuers that do so MUST meet the additional requirements in sections 7.2, 7.4 and 7.7.
 
 ## 7.2 Credential Offer
 
 Issuers **MUST**:
 
 1. Support the grant type `authorization_code` in Credential Offers, aligned with OpenID4VCI.
-2. Include `credential_configuration_ids` in every Credential Offer, each value matching a key in `credential_configurations_supported` in the Credential Issuer metadata (section 7.7). Credential Offers do not carry `scope` values in either grant type; the Wallet resolves the `scope` for the authorization Code Flow from Issuer metadata (OpenID4VCI [1], sections 4.1.1 and 5.1.2).
+2. Include `credential_configuration_ids` in every Credential Offer, each value matching a key in `credential_configurations_supported` in the Credential Issuer metadata (section 7.7). Credential Offers do not carry `scope` values in either grant type; the Wallet resolves the `scope` for the Authorisation Code Flow from Issuer metadata (OpenID4VCI [1], sections 4.1.1 and 5.1.2).
 3. Support both same-device and cross-device sending of Credential Offers.
 4. Support at least the `openid-credential-offer://` custom URL scheme for Wallet invocation.
 
-Issuers that support the Pre-authorized Code Flow (section 7.1) **MUST** additionally:
+Issuers that support the Pre-Authorised Code Flow (section 7.1) **MUST** additionally:
 
 1. Support the grant type `urn:ietf:params:oauth:grant-type:pre-authorized_code` in Credential Offers, aligned with OpenID4VCI.
 2. Ensure that each `pre-authorized_code` is short-lived and single-use.
@@ -703,11 +706,11 @@ Issuers that support the Pre-authorized Code Flow (section 7.1) **MUST** additio
 WUs **MUST**:
 
 1. Be able to parse a Credential Offer that uses `authorization_code` as the grant type.
-2. Resolve each `credential_configuration_ids` value against `credential_configurations_supported` in the Issuer metadata, and use the `scope` value from the resolved entry in the authorization request.
+2. Resolve each `credential_configuration_ids` value against `credential_configurations_supported` in the Issuer metadata, and use the `scope` value from the resolved entry in the authorisation request.
 3. Support invocation via the `openid-credential-offer://` custom URL scheme.
 4. Be able to parse a Credential Offer that uses `urn:ietf:params:oauth:grant-type:pre-authorized_code` as the grant type, including the `tx_code` object and its `input_mode`, `length` and `description` parameters.
 5. Where the Credential Offer contains a `tx_code` object (including an empty one), prompt the Holder for the Transaction Code, supporting both the `numeric` (default) and `text` input modes, and send the entered value in the `tx_code` parameter of the Token Request.
-6. Where the `authorization_code` grant object in a Credential Offer contains an `issuer_state` value, include it unchanged as the `issuer_state` parameter of the subsequent authorization request (OpenID4VCI [1], section 4.1.1).
+6. Where the `authorization_code` grant object in a Credential Offer contains an `issuer_state` value, include it unchanged as the `issuer_state` parameter of the subsequent authorisation request (OpenID4VCI [1], section 4.1.1).
 7. Process Credential Offers only from Credential Issuers that the WU trusts, terminating processing where the `credential_issuer` value is not trusted (OpenID4VCI [1], section 13.6.2, NOTE **CS01_05**).
 
 WUs **SHOULD**:
@@ -719,22 +722,22 @@ WUs (EUDI-wallet) **SHOULD**:
 1. Also support invocation via the custom URL scheme `eu-eaa-offer://`, as this is the method prescribed by ETSI.
 
 
-## 7.3 authorization Endpoint and PAR
+## 7.3 Authorisation Endpoint and PAR
 
-The requirements in this section apply to the authorization Code Flow only. The Pre-authorized Code Flow does not use the authorization Endpoint or PAR; its Token Endpoint requirements are given in section 7.4.
+The requirements in this section apply to the Authorisation Code Flow only. The Pre-Authorised Code Flow does not use the Authorisation Endpoint or PAR; its Token Endpoint requirements are given in section 7.4.
 
 Issuers **MUST**:
 
-1. Require Pushed authorization Requests (PAR) for all authorization requests. Direct front-channel authorization requests without PAR MUST NOT be used.
+1. Require Pushed Authorisation Requests (PAR) for all authorisation requests. Direct front-channel authorisation requests without PAR MUST NOT be used.
 2. Ensure that the Wallet authenticates at the PAR endpoint using the same method as used for client authentication at the Token Endpoint.
 3. Verify the WIA presented at the PAR endpoint as at the Token Endpoint, including that its `x5c` signing certificate chains to a trust anchor on the Trusted List for Wallet Providers (see section 7.4; TS-03 [5], clause 2.2.1.2; CS-04 [7]).
 
 WUs **MUST**:
 
-1. Use PAR for all authorization requests.
+1. Use PAR for all authorisation requests.
 2. Use the `scope` parameter to indicate the credential type to be issued. Each `scope` value MUST map to a specific credential type that is known from Issuer metadata or from the Credential Offer.
 3. Ensure that the `client_id` in the PAR request matches the `sub` claim in the WIA (Wallet Instance Attestation) JWT used for client authentication.
-4. Include `dpop_jkt` (the JWK Thumbprint of the DPoP key that the WU uses at the Token Request) in the PAR request to bind the issued authorization code to the DPoP key (RFC 9449 [8], Section 10), so that the sender-constraint holds from PAR through to the Access Token. Binding the code at PAR is the OpenID4VCI / RFC 9449 mechanism and is to be confirmed for this profile.
+4. Include `dpop_jkt` (the JWK Thumbprint of the DPoP key that the WU uses at the Token Request) in the PAR request to bind the issued authorisation code to the DPoP key (RFC 9449 [8], Section 10), so that the sender-constraint holds from PAR through to the Access Token. Binding the code at PAR is the OpenID4VCI / RFC 9449 mechanism and is to be confirmed for this profile.
 
 ## 7.4 Token Endpoint and Wallet Attestation
 
@@ -757,20 +760,20 @@ Issuers **SHOULD**:
 > [!NOTE]
 > TS-03 [5] v1.5.2 removed the v1.5.1 requirements that the WU uses the WIA `cnf` key as the DPoP key and checks the Access Token `cnf.jkt` against that key. This profile does not require them (CS-04 [7], section 7.3). The Access Token is sender-constrained as in section 7.1, item 3.
 
-In the Pre-authorized Code Flow, WUs **MUST** additionally:
+In the Pre-Authorised Code Flow, WUs **MUST** additionally:
 
 1. Authenticate at the Token Endpoint using the WIA and its Proof-of-Possession as specified in items 1 and 2 above; since this flow has no PAR step, both are sent with the Token Request only. OpenID4VCI [1] makes client authentication OPTIONAL for the `urn:ietf:params:oauth:grant-type:pre-authorized_code` grant type; this profile REQUIRES it.
 2. Include the `pre-authorized_code` from the Credential Offer in the Token Request, together with, where the Credential Offer contained a `tx_code` object, the Transaction Code entered by the Holder in the `tx_code` parameter (section 7.2).
 3. Where DPoP is used, send the DPoP proof with the Token Request. Because this flow has no PAR step (and hence no `dpop_jkt` code binding, section 7.3), the DPoP binding is established at the Token Request.
 
-In the Pre-authorized Code Flow, Issuers **MUST** additionally:
+In the Pre-Authorised Code Flow, Issuers **MUST** additionally:
 
 1. Reject Token Requests that use the `urn:ietf:params:oauth:grant-type:pre-authorized_code` grant type without client authentication with a valid WIA. Anonymous access (`pre-authorized_grant_anonymous_access_supported`) MUST NOT be offered.
 2. Verify that the `pre-authorized_code` was issued by their AS, has not expired and has not been used before, returning the `invalid_grant` error otherwise (OpenID4VCI [1], Token Error Response).
 3. Verify the `tx_code` parameter against the Credential Offer, returning `invalid_grant` if the Transaction Code value is wrong, and `invalid_request` if a Transaction Code is provided but not expected, or expected but not provided.
 4. Where a Transaction Code is required, limit the number of failed Transaction Code attempts for a given `pre-authorized_code` and invalidate that code once the limit is exceeded (OpenID4VCI [1], section 13.6.1).
 
-In the Pre-authorized Code Flow, Issuers **SHOULD**:
+In the Pre-Authorised Code Flow, Issuers **SHOULD**:
 
 1. Issue Access Tokens that are valid only for the credential(s) indicated in the corresponding Credential Offer.
 2. Treat Transaction Codes as short-lived and single-use.
@@ -826,16 +829,16 @@ Wallets **SHOULD**:
 
 Issuers **MUST** publish metadata that includes:
 
-1. OAuth 2.0 and OpenID configuration, including authorization, Token and PAR endpoints.
+1. OAuth 2.0 and OpenID configuration, including Authorisation, Token and PAR endpoints.
 2. Credential Issuer metadata that describes:
     * all supported credential types, as entries in `credential_configurations_supported`
-    * for each entry, the `scope` value that the Wallet uses in authorization requests
-3. `grant_types_supported` in the authorization Server metadata, listing `authorization_code` and, where the Issuer supports the Pre-authorized Code Flow (section 7.1), `urn:ietf:params:oauth:grant-type:pre-authorized_code`; when this parameter is published it replaces the default values defined for OAuth authorization Server Metadata, so every supported grant type MUST be listed. The `pre-authorized_grant_anonymous_access_supported` parameter MUST NOT be set to `true`, since client authentication with the WIA is required (section 7.4).
+    * for each entry, the `scope` value that the Wallet uses in authorisation requests
+3. `grant_types_supported` in the Authorisation Server metadata, listing `authorization_code` and, where the Issuer supports the Pre-Authorised Code Flow (section 7.1), `urn:ietf:params:oauth:grant-type:pre-authorized_code`; when this parameter is published it replaces the default values defined for OAuth Authorisation Server Metadata, so every supported grant type MUST be listed. The `pre-authorized_grant_anonymous_access_supported` parameter MUST NOT be set to `true`, since client authentication with the WIA is required (section 7.4).
 
 Wallets **MUST**:
 
 1. Retrieve and process Issuer metadata, including `credential_configurations_supported` and the `scope` value of each entry.
-2. Resolve the `credential_configuration_ids` values of a Credential Offer against that metadata, and use the resolved `scope` values when constructing authorization requests.
+2. Resolve the `credential_configuration_ids` values of a Credential Offer against that metadata, and use the resolved `scope` values when constructing authorisation requests.
 
 Issuers **MAY**:
 
@@ -871,8 +874,8 @@ Issuers **MUST**:
 WUs **MUST**:
 
 1. Use the `scope` parameter to indicate the credential type to be issued. Each `scope` value MUST map to a specific credential type that is known from Issuer metadata or from the Credential Offer.
-2. Ensure that the `client_id` in the authorization request matches the `sub` claim in the (B)WIA ((Business) Wallet Instance Attestation) JWT used for client authentication.
-3. Include `dpop_jkt` (the JWK Thumbprint of the WIA `cnf` key) in the authorization request to bind the issued authorization code to the DPoP key (RFC 9449 [8], Section 10), so that the sender-constraint holds from ACE through to the Access Token. TS-03 [5] mandates the `cnf.jkt` check at the Token Request (section 7.4); binding the code at ACE is the OpenID4VCI / RFC 9449 mechanism and is to be confirmed for this profile.
+2. Ensure that the `client_id` in the authorisation request matches the `sub` claim in the (B)WIA ((Business) Wallet Instance Attestation) JWT used for client authentication.
+3. Include `dpop_jkt` (the JWK Thumbprint of the WIA `cnf` key) in the authorisation request to bind the issued authorisation code to the DPoP key (RFC 9449 [8], Section 10), so that the sender-constraint holds from ACE through to the Access Token. TS-03 [5] mandates the `cnf.jkt` check at the Token Request (section 7.4); binding the code at ACE is the OpenID4VCI / RFC 9449 mechanism and is to be confirmed for this profile.
 
 # 8. Interface Definitions
 
@@ -915,7 +918,7 @@ HTTP/1.1 302 Found
 Location: https://example.business_wallet.com/credential_offer?credential_offer_uri=...
 ```
 
-_Interactive Authorization / M2M_
+_Interactive Authorisation / M2M_
 ```
 POST /credential-offer-push HTTP/1.1
 Host: wallet.example.eu
@@ -957,8 +960,8 @@ The **Credential Offer object** MUST contain at least:
 
 When the `grants` object contains the `authorization_code` grant type, that grant object MAY contain:
 
-* `issuer_state`: an opaque string created by the Issuer that binds the subsequent authorization request to the context of this offer.
-* `authorization_server`: identifies the authorization Server to use with this grant type. It MUST be used when the `authorization_servers` parameter in the Credential Issuer metadata has multiple entries, and MUST NOT be used otherwise.
+* `issuer_state`: an opaque string created by the Issuer that binds the subsequent authorisation request to the context of this offer.
+* `authorization_server`: identifies the Authorisation Server to use with this grant type. It MUST be used when the `authorization_servers` parameter in the Credential Issuer metadata has multiple entries, and MUST NOT be used otherwise.
 
 When the `grants` object contains the `urn:ietf:params:oauth:grant-type:pre-authorized_code` grant type, that grant object MUST contain:
 
@@ -976,7 +979,7 @@ and MAY contain:
 * `authorization_server`: as defined for the `authorization_code` grant object above.
 
 > [!NOTE]
-> Credential Offers do not carry `scope` values, in either grant type. The wallet resolves the `scope` required for the authorization Code Flow by looking up each `credential_configuration_ids` value in `credential_configurations_supported` in the Credential Issuer metadata (OpenID4VCI [1], sections 4.1.1 and 5.1.2).
+> Credential Offers do not carry `scope` values, in either grant type. The wallet resolves the `scope` required for the Authorisation Code Flow by looking up each `credential_configuration_ids` value in `credential_configurations_supported` in the Credential Issuer metadata (OpenID4VCI [1], sections 4.1.1 and 5.1.2).
 
 The exact JSON structure MUST comply with OpenID4VCI Credential Offer definitions.
 
@@ -1010,7 +1013,7 @@ All PAR requests MUST be client-authenticated according to Section 7.4.
 * **Direction**: WU to Issuer (AS)
 * **Method**: `POST`
 
-**Request (logical fields — authorization Code grant)**
+**Request (logical fields — Authorisation Code grant)**
 
 * `grant_type=authorization_code`
 * `code`
@@ -1018,7 +1021,7 @@ All PAR requests MUST be client-authenticated according to Section 7.4.
 * `code_verifier`
 * client authentication using Wallet attestation JWT, for example, `client_assertion` and `client_assertion_type`
 
-**Request (logical fields — Pre-authorized Code grant)**
+**Request (logical fields — Pre-Authorised Code grant)**
 
 * `grant_type=urn:ietf:params:oauth:grant-type:pre-authorized_code`
 * `pre-authorized_code`
@@ -1054,7 +1057,7 @@ Where the Issuer supports re-issuance (section 6.4), the Token Endpoint also sup
 
 In line with the OpenID4VCI [1] Token Error Response, the AS returns:
 
-* `invalid_grant` (for example, an expired, revoked or unknown refresh token), the WU MUST fall back to the full authorization Code Flow with PAR (section 6.1) or a new Credential Offer (section 6.2). The `pre-authorized_code` is invalid, expired or already used, or the Transaction Code value is wrong
+* `invalid_grant` (for example, an expired, revoked or unknown refresh token), the WU MUST fall back to the full Authorisation Code Flow with PAR (section 6.1) or a new Credential Offer (section 6.2). The `pre-authorized_code` is invalid, expired or already used, or the Transaction Code value is wrong
 * `invalid_request`: a Transaction Code was provided but not expected, or expected but not provided
 * `invalid_client`: the Token Request lacks the client authentication required by this profile
 
@@ -1064,7 +1067,7 @@ In line with the OpenID4VCI [1] Token Error Response, the AS returns:
 * **Method**: `POST`
 **Request (logical fields)**
 
-* HTTP header: `Authorization: Bearer {access_token}`
+* HTTP header: `Authorization: DPoP {access_token}`
 * Body:
     * `credential_configuration_id` or `credential_identifier`, identifying the requested credential configuration.
     * `proofs` object containing a single `jwt` parameter, whose value is a non-empty array of JWT key proofs
@@ -1085,7 +1088,7 @@ This endpoint is OPTIONAL for Issuers (section 7.6). Issuers that support deferr
 **Request (logical fields)**
 
 * HTTP header:
-    * `Authorization: Bearer {access_token}`
+    * `Authorization: DPoP {access_token}`
     * `Content-Type: application/json`
 * Body parameters:
 * `transaction_id`
@@ -1131,7 +1134,7 @@ WU uses these documents for dynamic configuration.
 * **Direction**: Wallet to Issuer (AS)
 * **Method**: `POST`
 
-**Request (logical fields - Initial Authorization Challenge Request)**
+**Request (logical fields - Initial Authorisation Challenge Request)**
 
 * `client_id`
 * `scope` identifying the credential type
@@ -1145,7 +1148,7 @@ WU uses these documents for dynamic configuration.
    	* MUST contain the following value for M2M (EBW)<br/>"urn:openid:dcp:ia:openid4vp_presentation"
    	* MUST contain the following values in in case of U2M (see 6.5):<br/>"urn:openid:dcp:ia:openid4vp_presentation", "urn:openid:dcp:ia:auth_via_web"
 
-**Request (logical fields - Intermediate Authorization Challenge Request)**
+**Request (logical fields - Intermediate Authorisation Challenge Request)**
 * `auth_session`
 * `openid4vp_response` the answer on a previous response (error, `interaction_type_required`: "urn:openid:dcp:ia:openid4vp_presentation")
 
@@ -1155,10 +1158,10 @@ WU uses these documents for dynamic configuration.
 **Response - Require Presentation**
 * `error` : "insufficient_authorization"
 * `interaction_type_required`: "urn:openid:dcp:ia:openid4vp_presentation"
-* `auth_session`: session_id voor binding subsequent requests to this session
+* `auth_session`: session_id for binding subsequent requests to this session
 * `openid4vp_request`
 
-**Response - Authorization via Web**
+**Response - Authorisation via Web**
 * `error` : "insufficient_authorization"
 * `interaction_type_required`: "urn:openid:dcp:ia:auth_via_web"
 * `request_uri`: "urn:ietf:params:oauth:request_uri:<id>"
@@ -1283,13 +1286,13 @@ This separation allows Business Wallet providers to maintain distinct infrastruc
 
 When using the M2M issuer-initiated issuance flow, the Issuer delivers a Credential Offer to the Business Wallet by sending an HTTP POST request to the Business Wallet's `credential_offer_push_endpoint`.
 
-The Business Wallet MUST be able to establish the identity of the Issuer before accepting a Credential Offer. This allows the Business Wallet to determine whether the Issuer is trusted and authorized to offer the credential type concerned.
+The Business Wallet MUST be able to establish the identity of the Issuer before accepting a Credential Offer. This allows the Business Wallet to determine whether the Issuer is trusted and authorised to offer the credential type concerned.
 
 For this purpose, WeBuild defines a JWT-based Issuer Authentication mechanism. The mechanism uses a digitally signed JSON Web Token (JWT), referred to as an **Issuer Authentication Assertion**, to authenticate the Issuer to the receiving Business Wallet.
 
 The Issuer Authentication Assertion MUST be signed using the private key corresponding to the Issuer's Access Certificate. The Access Certificate is used to establish the Issuer's identity and its relationship with the WeBuild trust framework.
 
-This mechanism is specific to the WeBuild Credential Offer Push interaction. It does not implement OAuth 2.0 Client Authentication and does not require an OAuth 2.0 Authorization Server.
+This mechanism is specific to the WeBuild Credential Offer Push interaction. It does not implement OAuth 2.0 Client Authentication and does not require an OAuth 2.0 Authorisation Server.
 
 ## B.2 Authentication mechanism
 
@@ -1305,7 +1308,7 @@ The Issuer Authentication Assertion MUST be included in the HTTP POST request us
 The Issuer Authentication Assertion MUST be signed using the private key corresponding to the public key contained in the Issuer's Access Certificate.<br/>
 The Access Certificate MUST have been issued by a QTSP listed as a Wallet Relying Parties Access Certificate Provider on the List of Trusted Entities (LoTE).
 
-The Business Wallet MUST validate the certificate chain and establish that the issuing QTSP is authorized to issue such Access Certificates.<br/>
+The Business Wallet MUST validate the certificate chain and establish that the issuing QTSP is authorised to issue such Access Certificates.<br/>
 The Business Wallet MUST establish the identity of the Issuer from the validated Access Certificate.
 
 ## B.3 JWT Header
@@ -1352,7 +1355,7 @@ The Business Wallet MUST verify that both claims correspond to the identity esta
 ### B.4.2 Audience restriction
 
 The `aud` claim MUST contain the unique identifier (`ebwoid_id`) of the intended receiving Business Wallet, as registered in the European Digital Directory (EDD).<br/>
-The `aud` claim MUST contain only the identifier of the intended receiving Business Wallet.,br/>
+The `aud` claim MUST contain only the identifier of the intended receiving Business Wallet.<br/>
 The Business Wallet MUST reject an Issuer Authentication Assertion if the `aud` claim does not contain its own `ebwoid_id` as its sole audience value.<br/>
 Audience values MUST be compared using an exact string comparison.
 
@@ -1378,7 +1381,7 @@ A new Issuer Authentication Assertion MUST be generated for each new HTTP POST r
 The Issuer sends the Credential Offer URI and the Issuer Authentication Assertion in a single HTTP POST request.<br/>
 The request MUST be structured as follows:
 
-```http
+```
 POST /credential-offer-push HTTP/1.1
 Host: wallet.example.eu
 Content-Type: application/x-www-form-urlencoded
@@ -1392,7 +1395,7 @@ The `credential_offer_uri` parameter contains the URI identifying the Credential
 
 The HTTP request MUST use the `application/x-www-form-urlencoded` content type.<br/>
 Each required request parameter MUST occur exactly once.<br/>
-The Business Wallet MUST authenticate and authorize the Issuer before retrieving or processing the Credential Offer identified by `credential_offer_uri`.
+The Business Wallet MUST authenticate and authorise the Issuer before retrieving or processing the Credential Offer identified by `credential_offer_uri`.
 
 ## B.6 Example Issuer Authentication Assertion
 
@@ -1446,7 +1449,7 @@ Upon receiving an HTTP POST request, the Business Wallet MUST perform the follow
 14. Verify the validity period using the `iat` and `exp` claims.
 15. Verify that the `jti` value has not previously been used and record it to prevent replay.
 16. Establish that the authenticated Issuer is recognised and trusted within the applicable WeBuild trust framework.
-17. Verify that the Issuer is authorized to offer the credential type concerned.
+17. Verify that the Issuer is authorised to offer the credential type concerned.
 
 Only after successful completion of these checks MAY the Business Wallet retrieve the Credential Offer identified by `credential_offer_uri`.
 
