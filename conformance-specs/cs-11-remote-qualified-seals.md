@@ -1,7 +1,7 @@
 # WE BUILD - Conformance Specification: Remote Qualified Seals via CSC API
 
-Version 0.2 / Draft  
-Date: 18 November 2026
+Version 1.0  
+Date: 15 December 2026
 
 **Authors / Contributors**: WP4 Architecture
 
