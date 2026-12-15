@@ -489,7 +489,6 @@ sequenceDiagram
 Per [WMP-CORE] Section 4.4.6, the `ebcore` scheme authenticates with `mtls` or `bearer`. This profile constrains that choice:
 
 - The EBW **MUST** authenticate using `auth.type` of `mtls`, presenting its Subscriber certificate (Section 8.4) as the TLS client certificate.
-- The EBW **MAY** additionally use `x5c` challenge-response authentication where the deployment terminates TLS at a component that cannot forward the client certificate. In that case the EBW **MUST** complete `wmp.session.authenticate` with a `signed_challenge` over the challenge issued in the session create result, per [WMP-CORE] Section 4.4.3.
 - The QTSP **MUST NOT** accept `auth.type` of `bearer` or `opaque` on a QERDS session.
 
 The QTSP **MUST**:
@@ -499,7 +498,7 @@ The QTSP **MUST**:
 4. Verify that the Subscriber is registered (Section 8) and not suspended.
 5. Reject with `-31002` (Not authorized) on any failure.
 
-The QTSP **MUST** authenticate itself to the EBW. It does so implicitly via its TLS server certificate, and **MUST** additionally return an `auth` object of type `x5c` in the session create result ([WMP-CORE] §4.4.5) carrying its qualified certificate chain. The EBW **MUST** verify that chain against the EU Trusted List and **MUST NOT** proceed on a session with a QTSP whose qualified status it cannot establish.
+The QTSP **MUST** authenticate itself to the EBW. It does so implicitly via its TLS server certificate, and **MUST** additionally return an `auth` object of type `x5c` in the session create result ([WMP-CORE] §4.4.5) carrying its qualified certificate chain. The EBW **MUST** verify that chain against the EU Trusted List, **MUST** verify that the leaf certificate carries the DNS SAN of the QTSP identifier it named in `participants` (Section 6.2), and **MUST NOT** proceed on a session with a QTSP whose qualified status it cannot establish.
 
 ### 9.3 Session Resumption
 
@@ -599,6 +598,12 @@ sequenceDiagram
     note over S_EBW,R_EBW: MLS group established.<br>Epoch 0. QTSPs hold no group key.
 ```
 
+**Scope of the two-member rule.** The group spans the Sender and the Recipient EBW because the evidence chain does: every event in Section 15 attests a transmission between the two **Subscribers** — the legal entities — and a third party in the group would hold content the chain does not speak for. [WMP-MLS] groups are not limited to two members in general (Section 3.3 there adds participants), but a QERDS correspondence group carries exactly the correspondence's two parties. A deployment that needs a third reader — an auditor, an escrow agent, a regulator's copy — composes it as additional correspondences: one bilateral group and one evidence chain per recipient, each chain independently complete. This profile defines no single-group multi-recipient correspondence.
+
+**A Subscriber's own devices.** The two parties are the Subscribers, not their leaf nodes. One Subscriber MAY operate more than one EBW instance in the correspondence's group — a desktop wallet and a mobile wallet, or an onboarding wallet migrating to a full wallet ([CS-04]): adding the Subscriber's own device is a member rotation within the same correspondence, not a new correspondence, and the evidence chain is continuous across it. A device's leaf MUST carry the same Subscriber certificate (Section 10.4) — an instance that cannot prove the Subscriber identity MUST NOT be added.
+
+The QTSP prohibition is unaffected and absolute: the delivery service is a role, never a party, and **MUST NOT** be added to the group under any composition.
+
 The Sender EBW **MUST** verify the recipient's KeyPackage credential before adding it to the group: the X.509 chain **MUST** validate to the eDelivery trust anchor and the SAN URI **MUST** encode exactly the `ebcore` identifier the sender intends to address. Skipping this check would let a compromised KeyPackage directory silently substitute a recipient — the evidence chain would then attest to correct delivery of content encrypted to the wrong party.
 
 An EBW **MUST** perform an MLS key update ([WMP-MLS] §3.5) after every 100 messages or every hour, whichever comes first ([WMP-MLS] §7.3).
@@ -613,6 +618,7 @@ Per [WMP-MLS] Section 4.3, the split between ciphertext and plaintext framing is
 | All other content fields in `params` | `wmp.version`, `wmp.session_id`, `wmp.sender` |
 | `result` / `error` on responses | `wmp.encrypted`, `wmp.epoch`, `wmp.timestamp` |
 | | `wmp.signature`, `wmp.timestamp_token`, `wmp.relay_chain` |
+| | `consignment_mode` ([WMP-CORE] §3.5), `recipient_assurance_level` ([WMP-CORE] §3.5.1) — the QTSP reads these to drive the consignment flow (Section 13) and enforce the assurance gate; it cannot decrypt, so a mode inside the ciphertext is invisible to the only party that acts on it (found live in the 2026-11-26 acceptance round: a `consented_signed` deliver rode as `basic` and the acceptance flow never started) |
 
 The QTSP routes on the plaintext `wmp` metadata alone. It **MUST NOT** attempt to decrypt, log, or inspect the ciphertext.
 
@@ -830,7 +836,7 @@ A QTSP **MUST** generate one ERDS evidence record for each WMP evidence event, w
 | `relay_forwarded` | `ContentConsignment` | Sender QTSP | Message forwarded to next hop |
 | `delivery_attempted` | `ConsignmentNotification` | Recipient QTSP | Recipient offline; message queued and notification raised |
 | `delivery_confirmed` | `ContentHandover` | Recipient QTSP | Content handed over to the EBW endpoint |
-| `delivery_failed` | `ContentHandoverFailure` | Recipient QTSP | Handover permanently failed |
+| `delivery_failed` | `ContentHandoverFailure` | Recipient QTSP | Handover permanently failed, or `wmp.message.ack` status `failed` |
 | `delivery_expired` | `ContentHandoverFailure` | Sender QTSP | Queued message expired before handover |
 | `retrieval_confirmed` | `ContentAccessTracking` | Recipient QTSP | `wmp.message.ack` status `received` |
 | `retrieval_timeout` | `ContentHandoverFailure` | Recipient QTSP | No ack within the retention period |
@@ -926,6 +932,7 @@ The record **MUST** populate at least the schema's required properties:
 The QTSP **MUST** additionally:
 
 - Set `MessageIdentifier` to the `original_message_id` of the corresponding notification, binding the record to the WMP message it attests to.
+- As Sender QTSP, use the WMP message `id` as the ERD `MessageIdentifier` when relaying the message to the Recipient QTSP.
 - Set `SubmissionTime` on records generated after submission acceptance.
 - Populate `EventReasons` on every rejection, failure, non-delivery, and non-retrieval record. A negative evidence record that does not say *why* is of little use to the party it is issued against.
 - Sign the record with `jadesSignature`, per Section 15.5.
@@ -1266,6 +1273,24 @@ Response fields are defined in Section 7.2.
 
 **Publication** by a Subscriber uses HTTPS POST to the same path, authenticated by mutual TLS with the Subscriber certificate.
 
+*Request fields:*
+
+| Field | Type | Requirement | Description |
+|---|---|---|---|
+| `key_packages` | array | MUST | KeyPackages to publish, each with the fields of `key_packages[]` above |
+
+*Response fields:*
+
+| Field | Type | Requirement | Description |
+|---|---|---|---|
+| `accepted` | array of string | MUST | `id` of each KeyPackage published |
+
+| Status | Meaning |
+|---|---|
+| `200 OK` | KeyPackages published |
+| `400 Bad Request` | Malformed request or KeyPackage |
+| `403 Forbidden` | Not a registered Subscriber |
+
 ---
 
 ## 19.3 Onboarding Endpoint
@@ -1328,6 +1353,10 @@ Authenticated by mutual TLS with the Subscriber's current certificate.
 | `certificate_chain` | array of string | MUST | Issuing chain, leaf first |
 | `rotated_at` | string | MUST | ISO 8601 rotation time |
 | `old_certificate_valid_until` | string | MUST | ISO 8601 end of the grace period (≤24 h after rotation) |
+
+**Leave (optional):** `{onboarding_endpoint}/leave`
+
+Authenticated as rotate, request field `subscriber_id`. The QTSP removes the Subscriber's KeyPackages and SMP entry, closes its sessions and refuses new ones until it onboards again. Response field `left_at` (ISO 8601).
 
 ---
 
