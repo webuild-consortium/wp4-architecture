@@ -3,6 +3,7 @@
 **Authors:**
 
 - Sarah Amandusson, Digg, Sweden
+- Leif Johansson, SIROS, Sweden
 
 *Supporting analysis: [Crypto-agility and post-quantum readiness analysis](crypto-agility-analysis.md)*
 
