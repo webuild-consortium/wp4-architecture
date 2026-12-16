@@ -217,6 +217,7 @@ Trust is established through credential verification, issuer trust, cryptographi
 
 ### 5.3 Relying Party (Verifier)
 
+
 #### 5.3.1 Verification from EUDI Wallets (No Intermediary Role)
 Applies to all credentials presented through EUDI Wallets (ex.PID, SCA, DPC, PCF Auditor, Employee, A1, PWN, POR, etc.)
 
@@ -253,7 +254,7 @@ No additional registration is required by default unless specified by the use ca
 
 | Registry                   | Procedure                                                                                                                                  |
 |:---------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------|
-| WEBUILD – Wallet Providers | [Wallet Provider Onboarding](https://github.com/webuild-consortium/wp4-wallets-group/blob/main/guidance/trusted-list-onboarding/README.md) |
+| WEBUILD – Wallet Providers | [Trusted Lists onboarding](https://github.com/webuild-consortium/wp4-trust-group/blob/main/task1-use-cases/subtask1-1-onboarding/trusted-lists-onboarding.md) · [Certificate and CSR profile](https://github.com/webuild-consortium/wp4-trust-group/blob/main/task3-x509-pki-etsi/certificate-profiles-pid-wallet-eaa-qeaa-psbeaa-providers-etsi-ts-119-412-6.md#wallet-provider-signseal-certificate) |
 
 Applies to providers of EUDI Wallet and European Business Wallet solutions.
 
