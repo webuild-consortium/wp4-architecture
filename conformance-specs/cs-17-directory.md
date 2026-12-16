@@ -1,12 +1,10 @@
-# WE BUILD SMP/BDXL Conformance Specification
+# WE BUILD – Conformance Specification CS-17: SMP/BDXL Conformance Specification
 
 Version 1.0 · 2026-12-16 
 
 **Authors / Contributors:** WP4 Architecture
 
-# WE BUILD – Conformance Specification CS-17: Directory & Discovery (EDD)
-
-Draft 0.2 · 2026-09-25 · Rune Kjørlaug
+Rune Kjørlaug, OpenPeppol
 
 ## 1. Scope and status
 
