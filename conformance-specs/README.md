@@ -67,7 +67,7 @@ graph TB
 | CS-013 | [Relying Party Intermediaries](cs-13-intermediary-services-preflight.md) | 1.0 | Pre-flight |
 | CS-015 | [EBW–QTSP WMP Interface](cs-15-ebw-qtsp-wmp.md) | 1.0 | Approved |
 | CS-016 | [Inter-QTSP Message Relay (QERDS AS4)](cs-16-qerds-as4.md) | 1.0 | Approved |
-| CS-021 | [Attestation Chaining](cs-21-attestation-chaining.md‎ | 1.0 | Pre-flight |
+| CS-021 | [Attestation Chaining](cs-21-attestation-chaining.md)‎ | 1.0 | Pre-flight |
 
 <!--END INDEX-->
 
