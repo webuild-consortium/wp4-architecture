@@ -1,6 +1,12 @@
 # WE BUILD SMP/BDXL Conformance Specification
 
-Draft 0.2 · 2026-09-25 · Rune Kjørlaug
+Version 1.0 · 2026-12-16 
+
+**Authors / Contributors:** WP4 Architecture
+
+Rune Kjørlaug, OpenPeppol
+Sander Dijkhuis, Cleverbase, Netherlands
+
 
 ## 1. Scope and status
 
