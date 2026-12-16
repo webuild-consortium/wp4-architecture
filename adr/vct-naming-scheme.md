@@ -83,6 +83,8 @@ The common types that these credentials extend, under `https://webuildconsortium
 - `extends` SHALL be used only to inherit type metadata. Neither `extends` nor a shared prefix establishes a match.
 - A matching type does not show that the issuer is authorised. Verifiers SHALL check that separately.
 
+**Scope for MS17.** For milestone [MS17](../blueprint/09-roadmap.md), matching on `aka_vcts` is required only for the SCA payment credentials, as specified in CS-12. They are the only types in the catalogue that currently derive from another type. For all other types, wallets and verifiers compare the requested type with `vct` only. The general rule applies to all types once it is included in CS-01 and CS-02, after MS17.
+
 Example of a payment credential issued by a bank:
 
 ```json
@@ -118,9 +120,11 @@ In addition:
 
 ### 7. Change over once
 
-Rulebooks, schemas and samples SHALL move to the identifiers in the annex in one coordinated change under catalogue #328. The Architecture Group sets the date with the testbed (ITB).
+Rulebooks, schemas and samples SHALL move to the identifiers in the annex in one coordinated change under catalogue #328. The new identifiers SHALL be used for MS17. The Architecture Group sets the exact date with the testbed (ITB).
 
 Until an end date set by the Architecture Group, issuers MAY list the former identifier in `aka_vcts`, so that verifiers that have not yet changed still find a match. Bare names such as `PWNCredential` are not collision-resistant and SHALL NOT be listed.
+
+This option works only where the wallet and the verifier match on `aka_vcts`. Outside SCA payments that is not required for MS17, so the option SHALL NOT be relied on there. Issuers, wallets and verifiers therefore need to change over before cross-border testing starts.
 
 ## Alternatives considered
 
@@ -144,8 +148,8 @@ Until an end date set by the Architecture Group, issuers MAY list the former ide
 
 - Most rulebooks, schemas and samples change, as do the issuers, wallets and verifiers that use them. These are breaking changes to values exchanged in the pilots.
 - Wallets and verifiers that retrieve type metadata for URNs must implement the VDR mapping.
-- Wallets and verifiers that compare only `vct` today must also compare `aka_vcts`.
-- Issuers of derived types must add `aka_vcts`. CS-01 and CS-02 refer to SD-JWT VC draft 09, which does not have this claim.
+- Wallets and verifiers that compare only `vct` today must also compare `aka_vcts`. For MS17, this applies only to the SCA payment credentials.
+- Issuers of derived types must add `aka_vcts`. CS-01 and CS-02 refer to SD-JWT VC draft 09, which does not have this claim but requires claims that are not understood to be ignored. This ADR therefore does not require changes to CS-01 and CS-02 for MS17.
 
 **How we address the risks**
 
@@ -163,11 +167,11 @@ Until an end date set by the Architecture Group, issuers MAY list the former ide
 | --- | --- |
 | Apply the annex to rulebooks, schemas and samples. PR #330 currently proposes `urn:ebw:oid:1`, `urn:eudi:vat:2` and `urn:eudi:eu-poa:1`, which do not follow this ADR. | Catalogue #328, #329, #330 |
 | Add the naming pattern and the `docType` pair to the rulebook template. | Catalogue |
-| Replace matching through `extends` with `aka_vcts`. | CS-12 and the three SCA rulebooks |
-| Refer to an SD-JWT VC version that defines `aka_vcts` (draft 18 or later) and add the matching rule. | CS-01, CS-02 |
+| For MS17: replace matching through `extends` with `aka_vcts`, as proposed in [catalogue #314](https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/issues/314). | CS-12 and the three SCA rulebooks |
+| After MS17: refer to an SD-JWT VC version that defines `aka_vcts` (draft 18 or later) and add the matching rule. | CS-01, CS-02 |
 | Serve type metadata at the WE BUILD SCA base URLs. | Payments use case |
 | Check the VDR against TS11, and make sure that each `vct` appears once for `webuild-consortium` in its index. | VDR operator (WE BUILD) |
-| Test the VDR mapping, HTTPS retrieval, and matching on `vct` and `aka_vcts`. | ITB |
+| Test the VDR mapping, HTTPS retrieval, and matching on `vct` and `aka_vcts`. For MS17, test `aka_vcts` only for the SCA payment credentials. | ITB |
 
 ## Advice
 
