@@ -14,7 +14,7 @@ This ADR also records the concrete formats foreseen by [Specify PID and eAA form
 
 ## Decision
 
-**1. The WBCS are what you implement.** Each WBCS pins the exact versions of the specifications it builds on. Implementations and ITB tests follow the WBCS, not the latest upstream version.
+**1. The WBCS are what you implement.** Each WBCS pins the exact versions of the specifications it builds on. Implementations and ITB tests follow the WBCS, not the latest upstream version. Each ITB test case states the WBCS version it tests.
 
 **2. ARF 3.0.0 is the reference framework** for interactions with EUDI Wallets. WE BUILD takes ARF 3.0 requirements into the WBCS when a use case needs them, not all at once. Known deviations are listed in each WBCS. The ARF does not cover business wallets; for those, the WE BUILD ADRs and the EBW definition apply.
 
@@ -22,8 +22,8 @@ This ADR also records the concrete formats foreseen by [Specify PID and eAA form
 
 | Interaction | Protocol | WBCS |
 |---|---|---|
-| Issuance (remote) | OpenID4VCI 1.0 with HAIP 1.0 | CS-01 |
-| Presentation (remote) | OpenID4VP 1.0 with HAIP 1.0 | CS-02 |
+| Issuance (remote) | OpenID4VCI 1.0 with HAIP 1.0 (version per baseline, see rule 7) | CS-01 |
+| Presentation (remote) | OpenID4VP 1.0 with HAIP 1.0 (version per baseline, see rule 7) | CS-02 |
 | Presentation via browser | W3C Digital Credentials API | CS-07 |
 | Proximity | ISO/IEC 18013-5, for use cases that need it | CS-014 |
 | EBW to EBW, including automated (machine-to-machine) | OpenID4VCI / OpenID4VP as above, with [automatic approval](EBW-EAA-exchange-automation.md) and [mutual identification](mutual_identification.md) | CS-01, CS-02 |
@@ -47,18 +47,23 @@ JSON-LD is never used towards EUDI Wallets.
   1. a regulation or implementing act requires it;
   2. a use case cannot work without it; or
   3. a security issue requires it.
-- A breaking change is announced at UC sync and in the ITB, with a transition period of at least [8 weeks] during which the previous version remains testable.
-- A new upstream version (for example OpenID4VCI 1.1) is adopted only through a new WBCS version, under the same conditions.
+- A breaking change is announced at UC sync and in the ITB, with a transition period of at least 6 weeks during which the previous version remains testable.
+- A new upstream version (for example OpenID4VCI 1.1) becomes mandatory only through a new WBCS version, under the same conditions. Optional use of a draft is covered by rule 8.
+- The first merged version of a WBCS, including a pre-flight, is 1.0.
 
-The first merged version of a WBCS, including a pre-flight, is 1.0.
+**6. One flow, one set of versions.** WBCS that are used together in one flow (for example CS-01, CS-02, CS-04 and CS-018) pin the same versions of the specifications they share, such as HAIP and SD-JWT VC. When one of them moves to a new version, the others follow in the same release.
+
+**7. A frozen baseline per milestone.** Before a cross-border milestone, WE BUILD publishes a baseline: a named list of WBCS versions and the ITB test suites that test them, separately for EUDI Wallets and for European Business Wallets. The baseline for MS17 is frozen on 15 January 2027 and published in the WBCS README. Changes to a frozen baseline follow rule 5 and take effect after the milestone, except for security fixes.
+
+**8. Draft specifications only as options.** A WBCS may reference an unpublished draft (for example Interactive Authorization in the OpenID4VCI 1.1 editor's draft) only for OPTIONAL features, in sections of their own, with the draft cited as a separate reference. These features are not part of the baseline test suites or a frozen baseline, and implementations that do not use them remain conformant. Making such a feature mandatory follows rule 5.
 
 ## Consequences
 
-**Easier:** use cases know what to build against and that it will not change without reason and notice. ITB tests have a stable reference.
+**Easier:** use cases know what to build against and that it will not change without reason and notice. ITB tests have a stable reference. Wallets and issuers know exactly which test suites they must pass for a milestone, and use cases can try draft features without forcing every implementation to follow. Retesting against the same baseline shows where implementations align and where they diverge.
 
 **More difficult:** WE BUILD will lag behind the latest upstream versions. Requirements from ARF 3.0 that no use case asks for are not implemented in the pilot. WBCS that refer to ARF 2.9 must refer to ARF 3.0 at their next revision, and list any deviations.
 
-**Risks and mitigation:** gaps to ARF 3.0 and to new upstream versions are documented in each WBCS, so they can be closed when needed or after the pilot. Use cases that need something not supported raise it at UC sync or as an issue, and the WBCS is extended.
+**Risks and mitigation:** gaps to ARF 3.0 and to new upstream versions are documented in each WBCS, so they can be closed when needed or after the pilot. Use cases that need something not supported raise it at UC sync or as an issue, and the WBCS is extended. A frozen baseline means that fixes other than security fixes found during milestone testing wait until after the milestone. They are tracked as issues and go into the next WBCS version. The transition period for breaking changes is 6 weeks, shorter than usual, so that changes can still land within the remaining project time.
 
 ## Advice
 
