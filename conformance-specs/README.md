@@ -55,7 +55,7 @@ graph TB
 <!--BEGIN INDEX-->
 | **WBCS #** | **WBCS Title** | **Version** | **Maturity** |
 | ---------- | -------------- | ----------- | ------------ |
-| CS-001 | [Credential Issuance](cs-01-credential-issuance.md) | 1.5 | Approved |
+| CS-001 | [Credential Issuance](cs-01-credential-issuance.md) | 1.6 | Approved |
 | CS-002 | [Credential Presentation](cs-02-credential-presentation.md) | 1.3 | Approved |
 | CS-003 | [Remote Qualified Signing with Wallet Units](cs-03-remote-signing-with-wallet-units.md) | 1.2 | Approved |
 | CS-004 | [Individual Wallet Unit Attestation (WUA) Lifecycle](cs-04-wua-lifecycle.md) | 1.2 | Approved |
@@ -63,10 +63,11 @@ graph TB
 | CS-006 | [Issuance of Relying Party Access and Registration Certificates](cs-06-issuance-of-relying-party-access-and-registration-certificates.md) | 1.1 | Approved |
 | CS-007 | [Credential Presentation and Issuance via the Digital Credentials API](cs-07-credential-presentation-dc-api.md) | 1.1 | Pre-flight |
 | CS-010 | [Attestation Revocation Mechanism](cs-10-revocation-mechanism.md) | 1.1 | Pre-flight |
-| CS-012 | [SCA Attestations for Payment and Risk-based Authentication (TS12 Profile)](cs-12-sca-payments.md) | 1.2 | Pre-flight |
+| CS-012 | [SCA Attestations for Payment and Risk-based Authentication (TS12 Profile)](cs-12-sca-payments.md) | 1.3 | Pre-flight |
 | CS-013 | [Relying Party Intermediaries](cs-13-intermediary-services-preflight.md) | 1.0 | Pre-flight |
 | CS-015 | [EBW–QTSP WMP Interface](cs-15-ebw-qtsp-wmp.md) | 1.0 | Approved |
 | CS-016 | [Inter-QTSP Message Relay (QERDS AS4)](cs-16-qerds-as4.md) | 1.0 | Approved |
+| CS-017 | [Directory & Discovery (EDD)](cs-17-smp-bdxl.md‎) | 1.0 | Pre-flight |
 <!--END INDEX-->
 
 ### WBCS Under Development
@@ -78,7 +79,6 @@ Links go to the draft PR where one exists, otherwise to the issue.
 | ---------- | -------------- | ---------- | ------------ | ------------- |
 | CS-011 | [Remote QESeal Creation](https://github.com/webuild-consortium/wp4-architecture/pull/198) | 🟡 *Drafting* | Must-have | |
 | CS-014 | [Proximity / Offline Profile](https://github.com/webuild-consortium/wp4-architecture/issues/251) | 🔵 *Investigating* | Should-have | SC1 |
-| CS-017 | [Directory & Discovery (EDD)](https://github.com/webuild-consortium/wp4-architecture/pull/370) | 🟡 *Drafting* | Must-have | BU4, PA4, SC5 |
 | CS-018 | [Baseline Trust Validation](https://github.com/webuild-consortium/wp4-architecture/pull/363) | 🟢 *In review* | Must-have | All use cases |
 | CS-019 | [Support for Data Spaces](https://github.com/webuild-consortium/wp4-architecture/issues/334) | 🟡 *Drafting* | Should-have | SC2 |
 | CS-020 | [Document References, Linked Attestations and Evidence in (Q)EAAs](https://github.com/webuild-consortium/wp4-architecture/pull/373) | 🟡 *Drafting* | Should-have | SC1, SC5, PA3, PA4 |
