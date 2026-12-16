@@ -130,7 +130,6 @@
 ## Trust and Role-Specific Conformance
 
 ### Stage 5 – WE BUILD Trust List Registration
-
 To establish ecosystem-wide trust and interoperability within WE BUILD, participating organisations must complete the applicable registration and certification procedures according to their roles, credential types and intended wallet interactions.
 
 The WE BUILD trust framework distinguishes between three complementary mechanisms:
@@ -138,103 +137,82 @@ The WE BUILD trust framework distinguishes between three complementary mechanism
 | Trust mechanism           | Purpose                                                                                                                | European regulatory counterpart                                     |
 |:--------------------------|:-----------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------|
 | Trusted Lists             | Establish trust in credential issuers, wallet providers and other trusted ecosystem participants.                      | European Trusted Lists and Lists of Trusted Entities, as applicable |
-| Access Certificates       | Enable participant authentication during wallet interactions.                                                          | National registration and access certificate infrastructure         |
-| Registration Certificates | Provide information about registered intended uses, participant roles and represented organisations, where applicable. | National relying party registration infrastructure                  |
+| Access Certificates       | Enable participant authentication during wallet interactions.                                                          | National registration infrastructure                                |
+| Registration Certificates | Provide information about registered intended uses, participant roles and represented organisations, where applicable. | National registration infrastructure                                |
 
 **Note:** Depending on the business scenario, an organisation may perform multiple roles and therefore be subject to multiple registration requirements.
 
 **General onboarding guidance:**
-
 - WP4 – [Trusted Lists Onboarding](https://github.com/webuild-consortium/wp4-trust-group/blob/main/task1-use-cases/subtask1-1-onboarding/trusted-lists-onboarding.md)
 - WP4 – [Relying Party Registry Onboarding](https://github.com/webuild-consortium/wp4-trust-group/blob/main/task1-use-cases/subtask1-1-onboarding/relying-party-registry-onboarding.md)
 - Raidiam – [WE BUILD Ecosystem Documentation](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs)
 
 #### General Procedure
 
-| Procedure                                 | Reference                                                                                                                                                     |
-|:------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Trusted List registration                 | [Trusted Lists Onboarding](https://github.com/webuild-consortium/wp4-trust-group/blob/main/task1-use-cases/subtask1-1-onboarding/trusted-lists-onboarding.md) |
-| Participant onboarding                    | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/)                               |
-| Access Certificate                        | [Request Access Certificate](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/request-wrpac/)                                      |
-| Intended use and Registration Certificate | [Manage Intended Uses and Certificates](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/manage-intended-uses-and-certificates/)   |
-| Registration verification                 | [Wallet Relying Party Registry](https://data.sandbox.eudi.raidiam.io/wrp)                                                                                     |
+| Procedure                                       | Reference                                                                                                                                                     |
+|:------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Trusted List registration                       | [Trusted Lists Onboarding](https://github.com/webuild-consortium/wp4-trust-group/blob/main/task1-use-cases/subtask1-1-onboarding/trusted-lists-onboarding.md) |
+| EUDI Participant onboarding (as organisation)   | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/)                               |
+| EUDI Access Certificate (as organisationn)      | [Request Access Certificate](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/request-wrpac/)                                      |
+| EUDI Registration Certificate(as organisation)  | [Manage Intended Uses and Certificates](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/manage-intended-uses-and-certificates/)   |
+| EUDI Intermediarty onboarding                   | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/act-as-intermediary/)                                   |
+| EUDI Wallet Relying Party (WRP) registry        | [EUDI Wallet Relying Party Check](https://data.sandbox.eudi.raidiam.io/wrp)                                                                                   
+| EUDI Issuer (as organisation)                   | [Register Issuance ](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-attestations-you-issue/)                            
+| EUDI Issuer (as intermediary)                   | not supported                                                                                                                                                 |  
+
 
 Additional guidance: [WP4 – Relying Party Registry Onboarding](https://github.com/webuild-consortium/wp4-trust-group/blob/main/task1-use-cases/subtask1-1-onboarding/relying-party-registry-onboarding.md).
 
 ### 5.1 Issuance
-
 Issuer registration depends on the **credential category** and the **target wallet ecosystem**.
 
-#### 5.1.1 PID, PuB-EAA and QEAA Providers (Independent of EUDI Wallet or EBW)
-
+#### 5.1.1 Wallet agnostic - PID, PuB-EAA and QEAA Providers 
 Registration in the corresponding Trusted List is required independently of the target wallet ecosystem, where applicable.
 
-| Credential category | Trusted List                 |
-|:--------------------|:-----------------------------|
-| PuB-EAA             | WEBUILD – Pub-EAA Providers  |
-| QEAA                | WEBUILD – QEAA Providers     |
-| PID                 | WEBUILD – PID Providers      |
+| Credential category | Trusted List                |
+|:--------------------|:----------------------------|
+| PuB-EAA             | WEBUILD – Pub-EAA Providers |
+| QEAA                | WEBUILD – QEAA Providers    |
+| PID                 | WEBUILD – PID Providers     |
+| EWBOID              | WEBUILD – EBWOID Providers  |
 
 **Procedure:** Trusted List registration – [IDunion Trusted Lists Console](https://console.dev.idunion.info/trusted-lists/OsVKoh6j).
 
-#### 5.1.2 Issuance to EUDI Wallets – Sectoral and Bilateral EAA Providers
-
+#### 5.1.2 Issuance to EUDI Wallets – EAA Providers (sectorial & bilateral and all others)
 If your use case involves EAAs in the EUDI Wallet and requires additional registration to establish trust or issuer authorization, follow the applicable Trusted List registration procedure.
 
-| Trusted List                     | Purpose                               |
-|:---------------------------------|:--------------------------------------|
-| Chamber of Auditors EAA Provider | Trusted PCF Auditors                  |
-| UseCase Bank SCA                 | Bank-issued SCA Attestations          |
-| UseCase DPC                      | Digital Payment Credentials           |
-| Other                            | Respective use-case-specific registry |
+| Trusted List                     | Purpose                                           |
+|:---------------------------------|:--------------------------------------------------|
+| Chamber of Auditors EAA Provider | Trusted PCF Auditors                              |
+| UseCase Bank SCA                 | Bank-issued SCA Attestations                      |
+| UseCase DPC                      | Digital Payment Credentials                       |
+| Random List of Trusted Entities  | EAA Attestations (ex. A1, PWN, Employee, POR,...) |     
 
 **Procedure:** Trusted List registration – [IDunion Trusted Lists Console](https://console.dev.idunion.info/trusted-lists/OsVKoh6j).
 
-#### 5.1.3 Issuance to EUDI Wallets – All Attestation Types
+#### 5.1.3 Issuance to EUDI Wallets 
+Applies to PID_Provider, QEAA_Provider, Non_Q_EAA_Provider and PUB_EAA_Provider.
+https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-attestations-you-issue/
 
-In addition to applicable Trusted List registration, the following requirements apply:
+The table is used to check whether the provider has completed each action correctly.
+In addition to applicable Trusted List registration (step 1 and 2) , the following requirements apply:
 
-| Credential category | Access Certificate | Registration Certificate |
-|:---|:---|:---|
-| PID, PuB-EAA, QEAA | Required | Per intended use |
-| Sectoral EAAs (SCA, PCF Auditor, DPC, etc.) | Required | Per intended use |
-| Other EAAs (Employee, A1, PWN, etc.) | Required | Per intended use |
-
-**Procedure:**
-
-| Steps    | Description                                | Refernce                                                                                                                                                                                                                                                                   |
-|:---------|:-------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| :------  | :--------------                            | :-----------                                                                                                                                                                                                                                                               |
-| Step 1   | **Register as a Participant**              | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                                                                                                                           |
-| Step 2   | **Obtain the Access Certificate**          | [Request Access Certificate](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/request-wrpac/).                                                                                                                                                  |
-| Step 3   | **Obtain the Registration Certificate(s)** | Repeat for each intended use: Register the intended use and obtain the corresponding Registration Certificate: [Manage Intended Uses and Certificates](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/manage-intended-uses-and-certificates/).|
-| Step 4   | **Verify the Registration**                | Verify the registration: [Wallet Relying Party Registry](https://data.sandbox.eudi.raidiam.io/wrp).                                                                                                                                                                        |
-
+| Step	   | Action	                                        | Reference	                                                                                                                                                                       | Status  |
+|:--------|:-----------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------|
+| Step 1  | **Register as a Participant**                  | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                                 |         |
+| Step 2  | **Register the attestations types you issued** | Repeat for each entitlement: [Register attestation type you issue](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-attestations-you-issue/) |         |
+| Step 3  | **Verify the Registration**                    | [Wallet Relying Party Registry](https://data.sandbox.eudi.raidiam.io/wrp).                                                                                                       |         |
 If a required Trusted List or List of Trusted Entities (LoTE) is unavailable, contact **info@idunion.eu**, providing the use-case reference, credential types, expected participants and applicable restrictions.
 
 #### 5.1.4 Issuance to EUDI Wallets as an Intermediary / Transit
-
-An intermediary performs issuance activities on behalf of one or more registered target organisations.
-
-| Steps   | Description                                 | Refernce                                                                                                                                                                                                            |
-|:--------|:--------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| :------ | :--------------                             | :-----------                                                                                                                                                                                                        |
-| Step 1  | **Register as a Participant**               | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                                                                    |
-| Step 2  | **Obtain the Access Certificate**           | [Request Access Certificate](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/request-wrpac/).                                                                                           |
-| Step 3  | **Register Target Organisation**            | Repeat for each target organisation represented: [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                   |
-| Step 4  | **Obtain the  Registration Certificate(s)** | Repeat for each intended use and traget organisation : [Manage Intended Uses and Certificates](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/manage-intended-uses-and-certificates/). |
-| Step 5  | **Verify the Registration**                 | Verify the registration: [Wallet Relying Party Registry](https://data.sandbox.eudi.raidiam.io/wrp).                                                                                                                 |
-
-**Applicable trust anchor:** WEBUILD – WP4 – Group 5 – Trust Registry Infrastructure Access Certificate Authority.
+**Not currently** supported in WeBuild.
 
 #### 5.1.5 Issuance of EAAs to European Business Wallets (EBW)
-
 No additional registration is required by default unless specified by the use case.
 
 **Note:** The general requirement for Access and Registration Certificates in EBW-to-EBW interactions remains subject to WP4 alignment.
 
 ### 5.2 Holder
-
 Pure **Holders** using EUDI Wallets or European Business Wallets do not require dedicated registry entries.
 
 Trust is established through credential verification, issuer trust, cryptographic integrity, validity and holder binding, where applicable.
@@ -242,34 +220,33 @@ Trust is established through credential verification, issuer trust, cryptographi
 ### 5.3 Relying Party (Verifier)
 
 #### 5.3.1 Verification from EUDI Wallets (No Intermediary Role)
+Applies to all credentials presented through EUDI Wallets (ex.PID, SCA, DPC, PCF Auditor, Employee, A1, PWN, POR, etc.)
 
-Applies to all relevant credentials presented through EUDI Wallets, including PID, SCA, DPC, PCF Auditor, Employee, A1, PWN, etc.
+The table is used to check whether the provider has completed each action correctly.
 
-| Steps    | Description                                 | Refernce                                                                                                                                                                                                                                                                   |
-|:---------|:--------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| :------  | :--------------                             | :-----------                                                                                                                                                                                                                                                               |
-| Step 1   | **Register as a Participant**               | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                                                                                                                           |
-| Step 2   | **Obtain the Access Certificate**           | [Request Access Certificate](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/request-wrpac/).                                                                                                                                                  |
-| Step 3   | **Obtain the  Registration Certificate(s)** | Repeat for each intended use: Register the intended use and obtain the corresponding Registration Certificate: [Manage Intended Uses and Certificates](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/manage-intended-uses-and-certificates/).|
-| Step 4   | **Verify the Registration**                 | Verify the registration: [Wallet Relying Party Registry](https://data.sandbox.eudi.raidiam.io/wrp).                                                                                                                                                                        |
+| Step	   | Action	                                        | Reference	                                                                                                                                                                                 | Status                                                                     | 
+|:---------|:--------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------|
+| Step 1   | **Register as a Participant**               | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                                           |                                                                            |
+| Step 2   | **Obtain the Access Certificate**           | [Request Access Certificate](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/request-wrpac/).                                                                  |                                                                            |
+| Step 3   | **Obtain the  Registration Certificate(s)** | Repeat for each intended use: [Manage Intended Uses and Certificates](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/manage-intended-uses-and-certificates/). |                                                                            |
+| Step 4   | **Verify the Registration**                 | Verify the registration: [Wallet Relying Party Registry](https://data.sandbox.eudi.raidiam.io/wrp).                                                                                        |                                                                            |
 
 #### 5.3.2 Verification from EUDI Wallets as an Intermediary
-
 An intermediary performs verification activities on behalf of one or more registered target organisations.
+The complete documentation here 
+https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/act-as-intermediary/
 
-| Steps   | Description                                 | Refernce                                                                                                                                                                                                            |
-|:--------|:--------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| :------ | :--------------                             | :-----------                                                                                                                                                                                                        |
-| Step 1  | **Register as a Participant**               | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                                                                    |
-| Step 2  | **Obtain the Access Certificate**           | [Request Access Certificate](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/request-wrpac/).                                                                                           |
-| Step 3  | **Register Target Organisation**            | Repeat for each target organisation represented: [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                   |
-| Step 4  | **Obtain the  Registration Certificate(s)** | Repeat for each intended use and traget organisation : [Manage Intended Uses and Certificates](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/manage-intended-uses-and-certificates/). |
-| Step 5  | **Verify the Registration**                 | Verify the registration: [Wallet Relying Party Registry](https://data.sandbox.eudi.raidiam.io/wrp).                                                                                                                 |
+| Step	   | Action	                                           | Reference	                                                                                                                                                                       | Status  |
+|:--------|:--------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------|
+| Step 1  | **Register as a Intermediary**                    | [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                                                                    | |
+| Step 2  | **Obtain the Access Certificate as Intermediary** | [Request Access Certificate](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/request-wrpac/).                                                                                           ||
+| Step 3  | **Register Target Organisation**                  | Repeat for each target organisation represented: [Register as Participant](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/register-as-participant/).                                   ||
+| Step 4  | **Obtain the Registration Certificate(s)**        | Repeat for each intended use and traget organisation : [Manage Intended Uses and Certificates](https://www.raidiam.com/developers/docs/raidiam-webuild-eudi-ecosystem-docs/manage-intended-uses-and-certificates/). ||
+| Step 5  | **Verify the Registration**                       | Verify the registration: [Wallet Relying Party Registry](https://data.sandbox.eudi.raidiam.io/wrp).                                                                                                                 ||
 
 **Applicable trust anchor:** WEBUILD – WP4 – Group 5 – Trust Registry Infrastructure Access Certificate Authority.
 
 #### 5.3.3 Verification from European Business Wallets
-
 No additional registration is required by default unless specified by the use case.
 
 **Note:** General Access and Registration Certificate requirements for EBW-to-EBW interactions remain subject to WP4 alignment.
