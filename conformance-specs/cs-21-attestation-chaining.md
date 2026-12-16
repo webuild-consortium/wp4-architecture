@@ -293,6 +293,11 @@ An **EBW Wallet Unit (Holder/Issuer)** conforms to this specification if it sati
 
 An **EBW Relying Party (Verifier)** conforms to this specification if it satisfies the requirements in **Section 6.4** and correctly parses the interface payloads defined in **Section 7**.
 
+An **EBWOID Provider** conforms to this specification if it satisfies the requirements in **Section 6.1** and includes an EBWOID with an additional signing_key and his x.509 chain in the header.
+
+An **EAA Provider** conforms to this specification if he satisfies the requirements in **Section 6.2** and according to this requirements includes his EBWOID in the "atc" parmeter and signs issued EAAs with the private key corresponding to the "signing_key" included .
+
+
 ---
 
 ## Annex A (informative): Target Production State (Long-Term Validation and Timestamps)
