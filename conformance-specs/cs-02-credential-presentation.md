@@ -108,7 +108,7 @@ This specification defines the conformance profile for high‑assurance credenti
     * `openid4vp://` and `eu-eaap://` Wallet invocation (`haip-vp://` OPTIONAL) - EUDI wallet
     * `https://` Wallet invocation - EB wallet (EBW)
     * `x509_hash` Client Identifier Scheme for the Verifier's `client_id`
-    * `` parameter carrying the WRPRC
+    * `verifier_info` parameter carrying the WRPRC
     * Interactive and machine-to-machine (M2M)
  
 
@@ -153,13 +153,13 @@ The WE BUILD presentation profile is based on OpenID4VP with the following manda
 * Wallet Invocation Schemes:
   *  EUDI Wallet : `openid4vp://` and `eu-eaap://` MUST be supported for non-API mediated invocation; `haip-vp://` MAY additionally be supported. (See **NOTE_CS02_03**)
   *  EBW : `https://` (server-based solution)
-* Verifier Info: The Request Object MUST contain the `` parameter, carrying the Verifier's WRPRC (Wallet-Relying Party Registration Certificate). (See **NOTE_CS02_04**)
+* Verifier Info: The Request Object MUST contain the `verifier_info` parameter, carrying the Verifier's WRPRC (Wallet-Relying Party Registration Certificate). (See **NOTE_CS02_04**)
 * Crypto Suites: Strict adherence to P-256 (secp256r1) with ES256 for signing.
 * Holder Binding: Mandatory Key Binding JWT (KB-JWT) for SD-JWT VCs. (See **NOTE_CS02_01**)
 
 High‑level steps:
 
-1. Verifier creates Presentation Request, including ``
+1. Verifier creates Presentation Request, including `verifier_info`
 2. Wallet is invoked via `openid4vp://`, `eu-eaap://`, or `haip-vp://` (same or cross device) or `https://` depending on the wallet-type.
 3. Wallet validates Presentation Request
 4. Holder consents
@@ -173,7 +173,7 @@ High‑level steps:
 
 ***NOTE_CS02_03: `eu-eaap://` is the custom URL scheme mandated for non-API mediated Wallet invocation by ETSI TS 119 472-2 [3], clause 6.4.1 (requirement OIDFVP-HAIP-REDIRECTS-03). `haip-vp://` is the OPTIONAL scheme defined by HAIP 1.0 [2] Section 5.1. WUs and Verifiers MUST support `openid4vp://` and `eu-eaap://`; `haip-vp://` support is OPTIONAL.***
 
-***NOTE_CS02_04: `` is a JSON array in the Request Object. One element (`format`: `registration_cert`) carries the base64url-encoded WRPRC, per ETSI TS 119 472-2 [3] clause 6.3.2.2 (requirements OIDFVP-HAIP-COMMON-REQ-RO-01 and RO-13 to RO-16), as amended by Annex XII of Commission Implementing Regulation (EU) 2026/1731, which voids RO-02 to RO-12. This specification therefore does not define a `registrar_dataset` element. A Verifier that still sends one does not fail conformance, and a Wallet Unit is not required to process it. See Section 8.2 for the structure.***
+***NOTE_CS02_04: `verifier_info` is a JSON array in the Request Object. One element (`format`: `registration_cert`) carries the base64url-encoded WRPRC, per ETSI TS 119 472-2 [3] clause 6.3.2.2 (requirements OIDFVP-HAIP-COMMON-REQ-RO-01 and RO-13 to RO-16), as amended by Annex XII of Commission Implementing Regulation (EU) 2026/1731, which voids RO-02 to RO-12. This specification therefore does not define a `registrar_dataset` element. A Verifier that still sends one does not fail conformance, and a Wallet Unit is not required to process it. See Section 8.2 for the structure.***
 
 
 # 6. High-level Flows
@@ -195,7 +195,7 @@ The Verifier prepares a signed Presentation Request Object containing:
 * Proof requirements (nonce, audience)
 * Expiry (exp)
 * Verifier identifier (client_id), using the `x509_hash` Client Identifier Scheme (**NOTE_CS02_02**)
-* ``, containing the WRPRC (**NOTE_CS02_04**)
+* `verifier_info`, containing the WRPRC (**NOTE_CS02_04**)
 
 The request MUST be integrity‑protected (JAR‑style or equivalent).
 
@@ -235,9 +235,9 @@ The WU MUST validate:
 * Credential types and disclosure constraints
 * Request integrity
 * `client_id` uses the `x509_hash` Client Identifier Scheme (**NOTE_CS02_02**)
-* `` is present; where a WRPRC is included, its validity
+* `verifier_info` is present; where a WRPRC is included, its validity
 
-Unsigned or invalid requests, requests using a `client_id` scheme other than `x509_hash`, or requests missing `` MUST be rejected.
+Unsigned or invalid requests, requests using a `client_id` scheme other than `x509_hash`, or requests missing `verifier_info` MUST be rejected.
 
 
 ### 6.1.4 Holder Consent
@@ -318,8 +318,13 @@ Verifier's Response Endpoint acknowledges the submission and the outcome is comm
 
 ### 6.3.1 Presentation Request Creation and Display
 
-Verifier constructs the Presentation Request Object (as in 6.1.1).
+Verifier constructs the Presentation Request Object (as in 6.1.1), with one addition.
+To maintain the binding between request and response, the `state` parameter must be included.
 
+>[!NOTE]
+>The `nonce` is also intended for the binding between request and response, but that parameter will only be returned in the presentation of credentials with a proof of holder binding.
+It is more robust to always include the `state` parameter as a precaution. In this manner the response can be linked back to the original request; especially when requesting credentials without holder binding.<br/>
+`state` is used here as described in [1]
 
 ### 6.3.2 Wallet Unit Invocation via HTTP POST
 
@@ -395,7 +400,7 @@ Wallets MUST:
 10. Bind Presentation Proof to Verifier’s nonce and audience.
 11. Submit Presentation Responses to the Presentation Response Endpoint.
 12. Disclose the `vp_authorization_endpoint` to which the presentation request can be sent, within EDD. (see Annex B)
-13. Include the `state` parameter in the response that is sent to Verifier's Response Endpoint (M2M scenario). 
+13. Include the `state` parameter in the response to Verifier's Response Endpoint if this parameter was included in the presentation request.
 
 Wallets MUST NOT:
 
@@ -449,7 +454,8 @@ Verifiers MUST NOT:
 
 Verifiers MAY:
 
-* Support the M2M Presentation flow
+* Support the M2M Presentation flow<br/>
+  When supporting the M2M Presentation flow, the `state` parameter MUST be included in the presentation request.
 
 # 8. Interface Definitions
 
