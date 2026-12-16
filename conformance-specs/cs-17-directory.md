@@ -4,13 +4,13 @@ Version 1.0 · 2026-12-16
 
 **Authors / Contributors:** WP4 Architecture
 
-Rune Kjørlaug, OpenPeppol
-Sander Dijkhuis, Cleverbase, Netherlands
+# WE BUILD – Conformance Specification CS-17: Directory & Discovery (EDD)
 
+Draft 0.2 · 2026-09-25 · Rune Kjørlaug
 
 ## 1. Scope and status
 
-This specification defines how WE BUILD participants publish and look up delivery capabilities during the pilot. It uses OASIS SMP 2.0 for metadata and OASIS BDXL for discovery, with one project-run BDXL zone and one project-run SMP. It does not depend on the Peppol network, its SML, its PKI or its identifier policy.
+This specification defines how WE BUILD participants publish and look up delivery and other Business Wallet capabilities during the pilot. It uses OASIS SMP 2.0 for metadata and OASIS BDXL for discovery, with one project-run BDXL zone and one project-run SMP. It does not depend on any existing networks such as Peppol, their SML, their PKI or their identifier policies.
 
 **In scope:**
 
