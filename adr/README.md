@@ -37,6 +37,7 @@ Propose new ADRs using the [template](_template.md). Announce them to the [Archi
 28. [PID Attributes for Cross-Border Identity Matching](002-identity-matching-and-subject-linking.md)
 29. [Extend TS11 credential metadata with OpenID Federation Trust Marks](openid-federation-trust-marks.md)
 30. [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md)
+31. [Crypto-agility and the move away from P-256](crypto-agility.md)
 <!--END INDEX-->
 
 ## Supporting analysis
@@ -44,6 +45,7 @@ Propose new ADRs using the [template](_template.md). Announce them to the [Archi
 <!--BEGIN INDEX-->
 - [Attestations, Documents and Data Analysis](build-document-vs-attestation-analysis.md)
 - [EDD Identification, Discovery and Connection Analysis](build-edd-identification-discovery-connection-analysis.md)
+- [Supporting analysis: Crypto-agility and post-quantum readiness](crypto-agility-analysis.md)
 <!--END INDEX-->
 
 ## ADR process for WE BUILD
