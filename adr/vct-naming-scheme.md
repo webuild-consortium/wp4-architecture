@@ -37,11 +37,11 @@ Three recent developments affect the decision:
 
 ## Decision
 
-WE BUILD supports both URNs and HTTPS URLs as `vct` values, with URNs as the default (option C in #357). This decision follows the [proposal of 26 October 2026](https://github.com/webuild-consortium/wp4-architecture/issues/357#issuecomment-6412110611) and the discussion that followed it. The key words SHALL, SHOULD and MAY are used as in RFC 2119.
+WE BUILD supports both URNs and HTTPS URLs as `vct` values, with URNs as the default (option C in [#357](https://github.com/webuild-consortium/wp4-architecture/issues/357)). This decision follows the [proposal of 26 October 2026](https://github.com/webuild-consortium/wp4-architecture/issues/357#issuecomment-6412110611) and the discussion that followed it. The key words SHALL, SHOULD and MAY are used as in RFC 2119.
 
 ### 1. Reuse EU identifiers unchanged
 
-- Where an [EU rulebook](https://github.com/eu-digital-identity-wallet/eudi-doc-attestation-rulebooks-catalog) already defines the credential, WE BUILD SHALL use its identifiers as they are. For PID this is `vct` `urn:eudi:pid:1` and `docType` `eu.europa.ec.eudi.pid.1`. A PID Provider may also use a national type derived from `urn:eudi:pid:1`, such as `urn:eudi:pid:de:1` (see section 5).
+- Where an [EU rulebook](https://github.com/eu-digital-identity-wallet/eudi-doc-attestation-rulebooks-catalog) already defines the credential, WE BUILD SHALL use its identifiers as they are. For PID, the SD-JWT VC `vct` is `urn:eudi:pid:1` and the mdoc `docType` is `eu.europa.ec.eudi.pid.1`. A PID Provider may also use a national `vct` derived from `urn:eudi:pid:1`, such as `urn:eudi:pid:de:1` (see section 5). National types are always in the `urn:eudi:pid:` namespace. The `docType` is the same for all PIDs.
 - WE BUILD SHALL NOT create identifiers under `urn:eudi:`, `eu.europa.ec.` or any other namespace it does not control.
 - If an EU rulebook later defines a type that WE BUILD has already named, WE BUILD SHALL switch to the EU identifier at the next major version of that type.
 
@@ -64,7 +64,7 @@ The rulebooks catalogue is the allocation register. A name is allocated when its
 
 ### 3. Pair each type with an mdoc `docType`
 
-The `docType` of a WE BUILD type SHALL be `eu.webuildconsortium.<type>.<major>`, with the same `<type>` and `<major>` as the URN. The rulebook SHALL state this value even if it defines only an SD-JWT VC encoding, so that the pair is known if mdoc is added later.
+The `docType` of a WE BUILD type SHALL be `eu.webuildconsortium.<type>.<major>`, with the same `<type>` and `<major>` as the URN. The rulebook SHALL state this value even if it defines only an SD-JWT VC encoding, so that the pair is known if mdoc is added later. Only the value is needed, not an mdoc encoding or schema.
 
 Example: `urn:webuild:companyinfo:1` and `eu.webuildconsortium.companyinfo.1`
 
@@ -116,11 +116,11 @@ In addition:
 - Wallets MAY instead use the display and claims information in the OpenID4VCI issuer metadata received at issuance, for both URN and HTTPS types. Where the two differ, the wallet SHOULD display what the issuer supplied.
 - Wallets and verifiers SHOULD retrieve the index and metadata in advance and cache them, rather than at each presentation.
 - A credential SHALL NOT be rejected only because its type metadata is unavailable, unless a conformance specification requires that metadata, as CS-12 does for payments.
-- If an issuer includes `vct#integrity`, the published document SHALL NOT change during the lifetime of the credential.
+- If an issuer includes `vct#integrity`, the published type metadata SHALL NOT change during the lifetime of the credential.
 
 ### 7. Change over once
 
-Rulebooks, schemas and samples SHALL move to the identifiers in the annex in one coordinated change under catalogue #328. The new identifiers SHALL be used for MS17. The Architecture Group sets the exact date with the testbed (ITB).
+Rulebooks, schemas and samples SHALL move to the identifiers in the annex in one coordinated change under catalogue [#328](https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/issues/328). The new identifiers SHALL be used for MS17. The Architecture Group sets the exact date with the testbed (ITB).
 
 Until an end date set by the Architecture Group, issuers MAY list the former identifier in `aka_vcts`, so that verifiers that have not yet changed still find a match. Bare names such as `PWNCredential` are not collision-resistant and SHALL NOT be listed.
 
@@ -166,7 +166,8 @@ This option works only where the wallet and the verifier match on `aka_vcts`, as
 
 | Action | Where |
 | --- | --- |
-| Apply the annex to rulebooks, schemas and samples. PR #330 currently proposes `urn:ebw:oid:1`, `urn:eudi:vat:2` and `urn:eudi:eu-poa:1`, which do not follow this ADR. | Catalogue #328, #329, #330 |
+| Apply the annex to rulebooks, schemas and samples. PR [#330](https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/pull/330) currently proposes `urn:ebw:oid:1`, `urn:eudi:vat:2` and `urn:eudi:eu-poa:1`, which do not follow this ADR. | Catalogue [#328](https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/issues/328), [#329](https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/pull/329), [#330](https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/pull/330) |
+| State the `docType` in each rulebook that does not have one, as described in section 3. | Rulebook owners, as part of catalogue [#328](https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/issues/328) |
 | Add the naming pattern and the `docType` pair to the rulebook template. | Catalogue |
 | For MS17: replace matching through `extends` with `aka_vcts`, as proposed in [catalogue #314](https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/issues/314). | CS-12 and the three SCA rulebooks |
 | For MS17: add the matching rule on `vct` and `aka_vcts`. | CS-02 |
@@ -180,7 +181,7 @@ This option works only where the wallet and the verifier match on `aka_vcts`, as
 
 Once merged, this is our consortium's decision. This does not mean all participants agree it is the best possible decision. In the decision making process, we have heard the following advice.
 
-Comments on issue #357, given before this text was written:
+Comments on issue [#357](https://github.com/webuild-consortium/wp4-architecture/issues/357), given before this text was written:
 
 - [2026-10-21](https://github.com/webuild-consortium/wp4-architecture/issues/357#issuecomment-6311939149), George Fourtounis, Greece: Hosting metadata for URLs is a burden and a risk. Inheritance is harder with URNs.
 - [2026-11-02](https://github.com/webuild-consortium/wp4-architecture/issues/357#issuecomment-6581405779), Nikolaos Triantafyllou, Greece: Supports the proposal. Define URN resolution clearly, and test it in the ITB.
