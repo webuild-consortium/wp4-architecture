@@ -1,10 +1,11 @@
 # WE BUILD - Pre-flight Conformance Specification: SCA Attestations for Payment and Risk-based Authentication (TS12 Profile)
 
-Version 1.3
-Date: 17 November 2026
+Version 1.4
+Date: 17 December 2026
 
 **Revision history**
 
+* Version 1.4 (17 December 2026): Removed the matching of SCA Attestations through the `extends` chain to the base SCA VCT, which was a WE BUILD requirement that TS12 [1] does not make. SCA Attestations are now matched on `vct` and `aka_vcts` as CS-02 [6] version 1.4 requires, following the ADR on the `vct` naming scheme (issue [#357](https://github.com/webuild-consortium/wp4-architecture/issues/357), PR [#451](https://github.com/webuild-consortium/wp4-architecture/pull/451)) and catalogue issue [#314](https://github.com/webuild-consortium/webuild-attestation-rulebooks-catalog/issues/314). The requirement that an Issuer lists the base SCA VCT in `aka_vcts` is in the `rb-sca-card-dpc`, `rb-sca-iban` and `rb-sca-user` Rulebooks, not in this CS. `extends` remains in the Type Metadata examples, where it only inherits metadata.
 * Version 1.3 (17 November 2026): Removed the `aud` claim as an attestation-level RP-permission mechanism for `sca-user` and, for `login_risk_transaction`, `sca-iban` attestations: ETSI TS 119 472-1 [14] V1.2.1 (2026-02) clause 5.2.8.1 prohibits SD-JWT VC and mdoc EAAs from incorporating EAA audience semantics, mandated unmodified via Commission Implementing Regulation (EU) 2026/1731 [15] into Commission Implementing Regulation (EU) 2024/2979 Annex II; see also `rb-sca-user` Rulebook v1.2. No attestation-level RP-permission control is currently available for any in-scope SCA Attestation type (section 2). Separately, extended the Issuer-requested flow (section 6.1) to permit `sca-card-dpc`, following the `rb-sca-card-dpc` Rulebook's clarification that SCA-Card (DPC) supports both the 3-party (Third-party-requested) and 2-party (Issuer-requested) models.
 * Version 1.2 (1 October 2026): Extended `urn:eudi:sca:login_risk_transaction:1` support to also permit the `sca-iban` attestation type in the Issuer-requested flow, alongside `sca-user`, per the `rb-sca-iban` Rulebook's explicit permission to use SCA-IBAN for "authentication and risk operation authorization" in the ASPSP's own banking application, with the same rules as `sca-user`. Unlike `sca-user`, an `sca-iban` attestation denotes the Holder together with a specific IBAN, but it **MAY** still be presented to confirm an action unrelated to that account. Where `sca-iban` is used for `login_risk_transaction` (unlike for `payment`), the Attestation Provider sets the `aud` claim to its own RP identifier, giving this combination the same `aud`-based RP-permission check as `sca-user`.
 * Version 1.1 (1 October 2026): Extended scope to cover the `urn:eudi:sca:login_risk_transaction:1` transaction type (TS12 [1] section 4.3.2), using the `sca-user` attestation type in the Issuer-requested flow, for confirmation of actions carrying a risk of fraud or abuse under PSD2 [8] Article 97(1)(c) (for example, confirming an update to a Holder's postal address). Treats the KB-JWT `jti` as the Authentication Code for all in-scope SCA presentations, including `login_risk_transaction`, as an industry best practice beyond what PSD2 [8] itself requires outside payment transactions. `account_access` and `emandate` remain out of scope. The Third-party-requested flow is unaffected. Retitled the document accordingly.
@@ -80,7 +81,7 @@ This CS defines conformance requirements for **Attestation Providers**, **Wallet
 
 **In scope:**
 
-* Detection and processing of SCA Attestations of the three named types, including their `extends` chain to the base SCA VCT.
+* Detection and processing of SCA Attestations of the three named types, matched on `vct` and `aka_vcts` as specified in CS-02 [6].
 * Construction, transmission and validation of a `payment` (`urn:eudi:sca:payment:1`) transaction data object, including Dynamic Linking and consent-screen rendering.
 * Construction, transmission and validation of a `login_risk_transaction` (`urn:eudi:sca:login_risk_transaction:1`) transaction data object, using an `sca-user` or `sca-iban` attestation in the Issuer-requested flow (section 6.1), for confirmation of actions carrying a risk of fraud or abuse under PSD2 [8] Article 97(1)(c).
 * Signed Request Verification (authenticity and integrity of the Authorization Request) for all in-scope SCA presentations. All requests are signed (section 1, item 5).
@@ -164,7 +165,7 @@ The requirements below are additions on top of CS-01 [5] (issuance) and CS-02 [6
 ## 7.1 Common Requirements (Attestation Provider, WU and RP)
 
 1. Implementations **SHALL** restrict `transaction_data.type` to `urn:eudi:sca:payment:1` or `urn:eudi:sca:login_risk_transaction:1` for all SCA presentations. RPs **SHALL NOT** request, and WUs **MAY** reject, presentations declaring `urn:eudi:sca:account_access:1` or `urn:eudi:sca:emandate:1`.
-2. Implementations **SHALL** restrict SCA Attestation processing to the `sca-card-dpc`, `sca-iban` and `sca-user` types, identified via their `vct` `extends` chain to the base SCA VCT.
+2. Implementations **SHALL** restrict SCA Attestation processing to the `sca-card-dpc`, `sca-iban` and `sca-user` types, matched to their base SCA VCT on `vct` and `aka_vcts` as CS-02 [6] requires (section 7.1, item 12 and section 7.2).
 3. Implementations **SHALL NOT** treat Signed Request Verification (section 7.3, item 3) as providing RP-permission control. It establishes request authenticity and integrity only.
 
 ## 7.2 Attestation Provider Requirements (Issuance)
@@ -261,6 +262,8 @@ All requirements in this section apply at issuance time. The Attestation Provide
 
 This example shows an `sca-iban` attestation declaring both in-scope transaction types: `urn:eudi:sca:payment:1` to identify the account being debited (section 6.1, step 1), and `urn:eudi:sca:login_risk_transaction:1` to confirm an action under PSD2 [8] Article 97(1)(c) (section 6.1, step 1).
 
+The `extends` property only lets the type inherit the Type Metadata of the base type. It does not establish a match. A credential with this `vct` matches a request for the base `vct` because the base `vct` is listed in its `aka_vcts` claim, as CS-02 [6] requires (section 7.1, item 12 and section 7.2).
+
 In this profile, the key of each `transaction_data_types` entry is the transaction type itself (`urn:eudi:sca:payment:1`), so the value that the RP sends as `transaction_data.type` is also the key that the WU looks up (TS12 [1] section 3.2).
 
 The payment schema is referenced by its URN in `schema_uri`, which TS12 [1] section 4.1 defines for references, whereas `schema` is defined for an embedded JSON Schema. The WU recognises `urn:eudi:sca:payment:1` as the built-in payment schema of TS12 [1] section 4.3.1 and does not resolve it. The non-normative example in TS12 [1] section 2.3 uses `schema` for the same URN; this inconsistency is reported upstream in eudi-doc-standards-and-technical-specifications issue 651.
@@ -356,10 +359,12 @@ All requirements in this section apply at presentation time. The RP acts as a Ve
 
 * **Transport**: a signed Request Object (JAR [11]) is REQUIRED (section 7.4, item 1). Outside the Digital Credentials API, encryption of the Request Object is RECOMMENDED (section 7.4, item 2); where used, the Request Object is delivered by reference with `request_uri_method` `post` and is encrypted with a key that the WU provides in the `wallet_metadata` of the POST exchange. This keeps the level of TS12 [1] section 3.5.
 * **`response_mode`** and **`response_uri`**: per CS-02 [6]. This CS defines no response mode of its own; the value the RP uses is echoed in the KB-JWT (section 8.2).
-* **DCQL query**: matches exactly one of the following `vct` values (or its issuer-specific `extends` chain) per Authorization Request, consistent with the single-attestation constraint (section 2 and section 7.4, item 7):
+* **DCQL query**: matches exactly one of the following `vct` values per Authorization Request, consistent with the single-attestation constraint (section 2 and section 7.4, item 7):
   - `https://webuildconsortium.eu/sca/sca-card-dpc/1.0`
   - `https://webuildconsortium.eu/sca/sca-iban/1.0`
   - `https://webuildconsortium.eu/sca/sca-user/1.0`
+
+  An attestation with an issuer-specific `vct` matches through the base `vct` in its `aka_vcts`, as CS-02 [6] requires (section 7.1, item 12 and section 7.2).
 * **`transaction_data`** (array, present in every Authorization Request): exactly one entry with:
   - `type`: `urn:eudi:sca:payment:1` or `urn:eudi:sca:login_risk_transaction:1`, matching the transaction being confirmed
   - `credential_ids`: references exactly one credential ID, corresponding to the single SCA Attestation matched by the DCQL query (section 2)
