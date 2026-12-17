@@ -833,17 +833,19 @@ A QTSP **MUST** generate one ERDS evidence record for each WMP evidence event, w
 | `submission_rejected` | `SubmissionRejection` | Sender QTSP | Submission rejected on policy/quota/format |
 | `relay_accepted` | `RelayAcceptance` | Recipient QTSP | Message accepted from previous hop |
 | `relay_rejected` | `RelayRejection` | Recipient QTSP | Message rejected from previous hop, including inability to admit it under exhausted `offline` queue capacity (Section 11.2) |
-| `relay_forwarded` | `ContentConsignment` | Sender QTSP | Message forwarded to next hop |
+| `relay_forwarded` | `RelayAcceptance` | Sender QTSP | Message forwarded to next hop, and the next hop's receipt verified (over AS4: the signed Receipt, CS-16 §6) |
 | `delivery_attempted` | `ConsignmentNotification` | Recipient QTSP | Recipient offline; message queued and notification raised |
 | `delivery_confirmed` | `ContentHandover` | Recipient QTSP | Content handed over to the EBW endpoint |
 | `delivery_failed` | `ContentHandoverFailure` | Recipient QTSP | Handover permanently failed, or `wmp.message.ack` status `failed` |
-| `delivery_expired` | `ContentHandoverFailure` | Sender QTSP | Queued message expired before handover |
+| `delivery_expired` | `ContentHandoverFailure` | Recipient QTSP | Queued message expired before handover (Section 11.2) |
 | `retrieval_confirmed` | `ContentAccessTracking` | Recipient QTSP | `wmp.message.ack` status `received` |
 | `retrieval_timeout` | `ContentHandoverFailure` | Recipient QTSP | No ack within the retention period |
 | `acceptance_confirmed` | `ConsignmentAcceptance` | Recipient QTSP | `wmp.message.ack` status `processed` |
 | `acceptance_rejected` | `ConsignmentRejection` | Recipient QTSP | Recipient explicitly rejected the content |
 
-Three WMP events map to `ContentHandoverFailure`, because ETSI models them as a single event — handover did not occur — distinguished by cause rather than by identifier. `EventReasons`, which Section 15.4 requires on every negative record, is what keeps a permanent failure, an expiry in the sender's queue, and a recipient that never retrieved distinguishable. The generating party disambiguates them further: `delivery_expired` originates at the Sender QTSP, the other two at the Recipient QTSP.
+Three WMP events map to `ContentHandoverFailure`, because ETSI models them as a single event — handover did not occur — distinguished by cause rather than by identifier. `EventReasons`, which Section 15.4 requires on every negative record, is what keeps a permanent failure, an expiry in the queue, and a recipient that never retrieved distinguishable. All three originate at the Recipient QTSP, which holds the queue (Section 11.2).
+
+Two WMP events map to `RelayAcceptance`. `relay_accepted` is the Recipient QTSP's own: ETSI EN 319 522-1 gives that event to the relayed ERDS. `relay_forwarded` is the one the Sender QTSP issues on the next hop's verified receipt (CS-16 §6). Neither arises when sender and recipient use the same QTSP (CS-16 `AS4CONF-TOPO-002`).
 
 `ConsignmentModeType` in [ERDS-EVIDENCE-SCHEMA] defines four values; the table below gives this profile's mapping for each, in terms of [WMP-CORE] §3.5's `consignment_mode` field.
 
@@ -999,8 +1001,8 @@ At the end of a successful QERDS exchange, the parties hold:
 | Evidence | Held by |
 |---|---|
 | `submission_accepted` | Sender EBW |
-| `relay_accepted` | Sender EBW |
-| `relay_forwarded` | Sender EBW |
+| `relay_accepted` (when sender and recipient use different QTSPs) | Sender EBW |
+| `relay_forwarded` (when sender and recipient use different QTSPs) | Sender EBW |
 | `delivery_confirmed` | Sender EBW |
 | `retrieval_confirmed` | Sender EBW + Recipient EBW |
 | `acceptance_confirmed` (where the use case requires acceptance) | Sender EBW + Recipient EBW |
