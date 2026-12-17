@@ -1,10 +1,11 @@
 # WE BUILD - Conformance Specification:  Credential Issuance
 
-Version 1.7
-Date: 3 December 2026
+Version 1.8
+Date: 17 December 2026
 
 **Revision history**
 
+* Version 1.8 (17 December 2026): Limited signed Credential Issuer metadata to issuance to EUDI Wallet Units, to align with the scope of CS-018 (section 9, item 14).
 * Version 1.7 (3 December 2026): Made signed Credential Issuer metadata mandatory, to align with CS-018.
 * Version 1.6 (1 December 2026): Removed `nonce` from the Pushed Authorisation Request, resolving issue [#412](https://github.com/webuild-consortium/wp4-architecture/issues/412).
 * Version 1.5 (4 November 2026): Allowed the Pre-Authorised Code grant without a Transaction Code under defined conditions, resolving issue [#361](https://github.com/webuild-consortium/wp4-architecture/issues/361).
@@ -539,13 +540,13 @@ Issuers **MUST** publish metadata that includes:
     * all supported credential types, as entries in `credential_configurations_supported`
     * for each entry, the `scope` value that the Wallet uses in authorisation requests
 3. `grant_types_supported` in the Authorisation Server metadata, listing `authorization_code` and, where the Issuer supports the Pre-Authorised Code Flow (section 7.1), `urn:ietf:params:oauth:grant-type:pre-authorized_code`; when this parameter is published it replaces the default values defined for OAuth Authorisation Server Metadata, so every supported grant type MUST be listed. The `pre-authorized_grant_anonymous_access_supported` parameter MUST NOT be set to `true`, since client authentication with the WIA is required (section 7.4).
-4. Signed Credential Issuer metadata, in addition to the unsigned form that OpenID4VCI [1] section 12.2.2 requires. The Issuer returns it with the media type `application/jwt`, as defined in OpenID4VCI [1] section 12.2.3. The signing certificate is the access certificate (WRPAC) of the Issuer. The `x5c` JOSE header contains that certificate and the intermediate certificates, but not the trust anchor (ETSI TS 119 472-3 [11] clauses 4.2.1 and 4.2.2).
+4. Signed Credential Issuer metadata, where the Issuer issues to EUDI Wallet Units (as defined in CS-018 [12], ISS-TV-07), in addition to the unsigned form that OpenID4VCI [1] section 12.2.2 requires. The Issuer returns it with the media type `application/jwt`, as defined in OpenID4VCI [1] section 12.2.3. The signing certificate is the access certificate (WRPAC) of the Issuer. The `x5c` JOSE header contains that certificate and the intermediate certificates, but not the trust anchor (ETSI TS 119 472-3 [11] clauses 4.2.1 and 4.2.2).
 
 Wallets **MUST**:
 
 1. Retrieve and process Issuer metadata, including `credential_configurations_supported` and the `scope` value of each entry.
 2. Resolve the `credential_configuration_ids` values of a Credential Offer against that metadata, and use the resolved `scope` values when constructing authorisation requests.
-3. Request the signed Credential Issuer metadata with the `Accept: application/jwt` header, validate its signature and the access certificate, and not request issuance where this validation fails. CS-018 [12] defines the checks (WU-TV-15, UP-TV-11).
+3. Where the Wallet Unit is an EUDI Wallet Unit, request the signed Credential Issuer metadata with the `Accept: application/jwt` header, validate its signature and the access certificate, and not request issuance where this validation fails. CS-018 [12] defines the checks (WU-TV-15, UP-TV-11). How a Business Wallet Unit authenticates the Issuer is not yet decided (CS-018 [12], section 9, item 14).
 
 Issuers **MAY**:
 
@@ -785,7 +786,7 @@ An implementation **conforms to this specification as a Wallet Provider** if it:
 An implementation **conforms to this specification as an Issuer** if it:
 
 1. Implements the Issuer requirements in Sections 6 and 7.
-2. Publishes server metadata, including type to `scope` mappings and signed Credential Issuer metadata.
+2. Publishes server metadata, including type to `scope` mappings and, where it issues to EUDI Wallet Units, signed Credential Issuer metadata.
 3. Provides the PAR, Token, Credential and WU invocation interfaces described in Section 8.
 4. Where it supports re-issuance, implements the Issuer re-issuance requirements in sections 6.4 and 7.8, including the Refresh Token grant at the Token Endpoint (section 8.4). Support for re-issuance is OPTIONAL for Issuers (section 6.4).
 
