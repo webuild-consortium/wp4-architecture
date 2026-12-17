@@ -286,6 +286,7 @@ The QTSP **MUST**:
 2. Use DNSSEC-validated resolvers for BDXL lookups where available ([WMP-EDELIVERY] §8.3).
 3. Return `qerds_capable: true` only if the SMP entry advertises a `wmp-evidence` process identifier and a `bdxr-transport-wmp-ws-v0p1` or `bdxr-transport-wmp-https-v0p1` transport profile.
 4. Return error `-31008` (Participant not found) if the identifier does not resolve.
+5. Compute the BDXL hostname and the SMP request from the ebCore Party ID URN of the identifier ([WMP-EDELIVERY] §2.2), as [CS-17] §5 and §6 define them: one DNS label, `base32(sha256(lower(urn)))`, with no separate scheme label. The [WMP-EDELIVERY] §3.1 form `<hash>.iso6523.<zone>` does not resolve in the WE BUILD zone.
 
 The EBW **MUST NOT** treat a positive `wmp.resolve` result as a delivery guarantee. SMP data is a discovery hint; the authoritative outcome is the evidence chain (Section 15).
 
@@ -363,42 +364,47 @@ This certificate is what the EBW authenticates with on every subsequent session 
 
 ### 8.5 SMP Registration
 
-The QTSP **MUST** register, or cause to be registered, an SMP entry for the Subscriber containing:
+The QTSP **MUST** register, or cause to be registered, an SMP entry for the Subscriber in the WE BUILD directory ([CS-17]) containing:
 
-- The Subscriber's participant identifier in `iso6523-actorid-upis` form
-- A `wmp-evidence` Process entry (per [WMP-EDELIVERY] §3.4), pointing at the QTSP's WMP endpoint
+- The Subscriber's participant identifier as an ebCore Party ID URN, e.g. `urn:oasis:names:tc:ebcore:partyid-type:iso6523:0007::5567164818` (the [WMP-EDELIVERY] §2.2 form of `ebcore:iso6523:0007:5567164818`; [CS-17] §4)
+- The WMP service `bdx-docid-qns::urn:wmp:session:v0.1` with a `wmp-evidence` Process entry (scheme `wmp-process`, per [WMP-EDELIVERY] §3.4), pointing at the QTSP's WMP endpoint
 - Both `bdxr-transport-wmp-ws-v0p1` and `bdxr-transport-wmp-https-v0p1` transport profile endpoints
 - The Subscriber's certificate
 
 The endpoint registered in SMP is the **QTSP's** endpoint, not the EBW's. The QTSP relays inbound messages to the correct wallet unit internally. This follows the [WMP-CORE] Section 7.5 privacy principle and means the EBW needs no publicly reachable network position.
 
+The WE BUILD directory uses OASIS SMP 2.0 ([CS-17] §6). [WMP-EDELIVERY] §3.3 shows the same entry in SMP 1.0 form; there `busdox-docid-qns` is the SMP 1.0 name of `bdx-docid-qns`, and `iso6523-actorid-upis` is the Peppol participant scheme, which the WE BUILD directory does not use. The signature is omitted below:
+
 ```xml
-<ServiceMetadata xmlns="http://docs.oasis-open.org/bdxr/ns/SMP/2016/05">
-  <ServiceInformation>
-    <ParticipantIdentifier scheme="iso6523-actorid-upis">
-      0007:5567164818
-    </ParticipantIdentifier>
-    <DocumentIdentifier scheme="busdox-docid-qns">
-      urn:wmp:session:v0.1
-    </DocumentIdentifier>
-    <ProcessList>
-      <Process>
-        <ProcessIdentifier scheme="wmp-process">wmp-evidence</ProcessIdentifier>
-        <ServiceEndpointList>
-          <Endpoint transportProfile="bdxr-transport-wmp-ws-v0p1">
-            <EndpointURI>wss://qerds.qtsp.example/wmp</EndpointURI>
-            <Certificate>MIICxz...</Certificate>
-            <ServiceDescription>QERDS WMP WebSocket endpoint</ServiceDescription>
-          </Endpoint>
-          <Endpoint transportProfile="bdxr-transport-wmp-https-v0p1">
-            <EndpointURI>https://qerds.qtsp.example/wmp</EndpointURI>
-            <Certificate>MIICxz...</Certificate>
-            <ServiceDescription>QERDS WMP HTTPS endpoint</ServiceDescription>
-          </Endpoint>
-        </ServiceEndpointList>
-      </Process>
-    </ProcessList>
-  </ServiceInformation>
+<ServiceMetadata xmlns="http://docs.oasis-open.org/bdxr/ns/SMP/2/ServiceMetadata"
+    xmlns:cbc="http://docs.oasis-open.org/bdxr/ns/SMP/2/BasicComponents"
+    xmlns:cac="http://docs.oasis-open.org/bdxr/ns/SMP/2/AggregateComponents">
+  <cbc:SMPVersionID>2.0</cbc:SMPVersionID>
+  <cbc:ID schemeID="bdx-docid-qns">urn:wmp:session:v0.1</cbc:ID>
+  <cbc:ParticipantID schemeID="urn:oasis:names:tc:ebcore:partyid-type:iso6523:0007">5567164818</cbc:ParticipantID>
+  <cac:ProcessMetadata>
+    <cac:Process>
+      <cbc:ID schemeID="wmp-process">wmp-evidence</cbc:ID>
+    </cac:Process>
+    <cac:Endpoint>
+      <cbc:TransportProfileID>bdxr-transport-wmp-ws-v0p1</cbc:TransportProfileID>
+      <cbc:Description>QERDS WMP WebSocket endpoint</cbc:Description>
+      <cbc:AddressURI>wss://qerds.qtsp.example/wmp</cbc:AddressURI>
+      <cbc:ExpirationDate>2027-12-31</cbc:ExpirationDate>
+      <cac:Certificate>
+        <cbc:ContentBinaryObject mimeCode="application/base64">MIICxz...</cbc:ContentBinaryObject>
+      </cac:Certificate>
+    </cac:Endpoint>
+    <cac:Endpoint>
+      <cbc:TransportProfileID>bdxr-transport-wmp-https-v0p1</cbc:TransportProfileID>
+      <cbc:Description>QERDS WMP HTTPS endpoint</cbc:Description>
+      <cbc:AddressURI>https://qerds.qtsp.example/wmp</cbc:AddressURI>
+      <cbc:ExpirationDate>2027-12-31</cbc:ExpirationDate>
+      <cac:Certificate>
+        <cbc:ContentBinaryObject mimeCode="application/base64">MIICxz...</cbc:ContentBinaryObject>
+      </cac:Certificate>
+    </cac:Endpoint>
+  </cac:ProcessMetadata>
 </ServiceMetadata>
 ```
 
@@ -1519,6 +1525,8 @@ The urgency is asymmetric, and the asymmetry matters. MLS ciphertext is ephemera
 [WMP-EDELIVERY] Johansson, L. et al. (2026) *Wallet Messaging Protocol — eDelivery Integration Profile*. Available at: https://wmp.name/spec/wmp-edelivery/
 
 [WMP-TRANSPORT] Johansson, L. et al. (2026) *Wallet Messaging Protocol — Transport Bindings*. Available at: https://wmp.name/spec/wmp-transport
+
+[CS-17] WE BUILD (2026) *Conformance Specification CS-17: Directory & Discovery (EDD)*. Draft. Available at: https://github.com/webuild-consortium/wp4-architecture/blob/feat/cs-17-directory/conformance-specs/cs-17-directory.md
 
 [WMP-OPENID4X] Johansson, L. et al. (2026) *Wallet Messaging Protocol — OpenID4x Profile*. Available at: https://wmp.name/spec/wmp-openid4x/
 
