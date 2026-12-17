@@ -400,6 +400,16 @@ The following example demonstrates the structure of a `wsse:Security` header use
 ## References
 
 - **[WEBUILD-ARCH]** "Architecture overview for QERDS in WE BUILD"
+- **[CEF-AS4-2.0]** European Commission, eDelivery AS4 profile, version 2.0, https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eDelivery+AS4+-+2.0
+- **[AS4-PROFILE-1.0]** OASIS, AS4 Profile of ebMS 3.0 Version 1.0, OASIS Standard, 23 January 2013, https://docs.oasis-open.org/ebxml-msg/ebms/v3.0/profiles/AS4-profile/v1.0/os/AS4-profile-v1.0-os.html
+- **[ETSI-319-522]** ETSI EN 319 522, *Electronic Signatures and Infrastructures (ESI); Electronic Registered Delivery Services*. Parts 1 to 4, as cited in this document (header, `AS4CONF-SCOPE-003`), are these parts and sub-parts:
+  - Part 1: Framework and Architecture, ETSI EN 319 522-1 V1.2.1 (2024-01), https://www.etsi.org/deliver/etsi_en/319500_319599/31952201/01.02.01_60/en_31952201v010201p.pdf
+  - Part 2: Semantic contents, ETSI EN 319 522-2 V1.2.1 (2024-01), https://www.etsi.org/deliver/etsi_en/319500_319599/31952202/01.02.01_60/en_31952202v010201p.pdf
+  - Part 3: Formats, ETSI EN 319 522-3 V1.2.1 (2024-01), https://www.etsi.org/deliver/etsi_en/319500_319599/31952203/01.02.01_60/en_31952203v010201p.pdf
+  - Part 4: Bindings; Sub-part 1: Message delivery bindings, ETSI EN 319 522-4-1 V1.2.1 (2019-01), https://www.etsi.org/deliver/etsi_en/319500_319599/3195220401/01.02.01_60/en_3195220401v010201p.pdf
+  - Part 4: Bindings; Sub-part 2: Evidence and identification bindings, ETSI EN 319 522-4-2 V1.1.1 (2018-09), https://www.etsi.org/deliver/etsi_en/319500_319599/3195220402/01.01.01_60/en_3195220402v010101p.pdf
+
+  Sub-part 3 (ETSI EN 319 522-4-3, Capability/requirements bindings) is not included: it binds discovery, which §2 leaves to the European Digital Directory.
 - **[EBMS3CORE]** OASIS ebMS 3.0 Core Specification (referenced by [CEF-AS4-2.0] and [AS4-PROFILE-1.0])
 - **[ebBP-SIG]** ebXML Business Process Specification Schema — Technical Specification v2.0.4, Non-Repudiation of Receipt add-on (referenced by [AS4-PROFILE-1.0] §2.1.1 as the source of `ebbpsig:NonRepudiationInformation`)
 - **[RFC2119]** / **[RFC8174]** Key words for use in RFCs to Indicate Requirement Levels
