@@ -1,7 +1,7 @@
 # WE BUILD - Pre-flight Conformance Specification: Credential Presentation and Issuance via the Digital Credentials API
 
-Version 1.1 / Pre-flight Draft
-Date: 8 December 2026
+Version 1.2 / Pre-flight Draft
+Date: 16 December 2026
 
 **Authors / Contributors**: WP4 Architecture
 
@@ -126,9 +126,11 @@ The browser:
 
 The wallet unit:
 1. Parses and validates the OpenID4VP request as specified in CS-002 §6.1.3.
-2. Identifies matching credentials.
+2. Identifies matching credentials. Credential types are matched on `vct` and `aka_vcts` as specified in CS-002 §7.1.
 3. Presents a consent screen to the holder, showing the requested attributes and the verifier's identity.
 4. Upon consent, generates the verifiable presentation with selective disclosure as appropriate.
+
+> **Note:** On platforms that match credentials before they invoke the wallet unit, a credential is found by its `aka_vcts` values only if the wallet unit also registers those values with the platform.
 
 ### 6.1.5 Response Delivery
 
@@ -138,6 +140,7 @@ The wallet unit returns the OpenID4VP response via the DC API. The browser deliv
 
 The verifier validates the presentation response as specified in CS-002 §6.1.7, including:
 - Signature verification
+- Credential type matching on `vct` and `aka_vcts` (CS-002 §7.2)
 - Credential status checks
 - Trust chain validation
 
@@ -231,7 +234,7 @@ The wallet unit returns a response via the DC API. The browser delivers it to th
 | WU-DC-01 | The WU MUST register itself with the platform as a digital credential provider for the `"openid4vp-v1-signed"` protocol. | [1] §7.8.2 |
 | WU-DC-02 | The WU MUST accept OpenID4VP authorization requests received via the DC API. | [1], [4] |
 | WU-DC-03 | The WU MUST return OpenID4VP authorization responses via the DC API response mechanism. | [1], [4] |
-| WU-DC-04 | The WU MUST support the same credential formats and selective disclosure mechanisms as required by CS-002 §7.1. | [2] |
+| WU-DC-04 | The WU MUST support the same credential formats, selective disclosure mechanisms and credential type matching (`vct` and `aka_vcts`) as required by CS-002 §7.1. | [2] |
 | WU-DC-05 | The WU SHOULD support both DC API and `openid4vp://` invocation to ensure backward compatibility. | [2], [4] |
 | WU-DC-06 | The WU SHOULD support receiving DC API requests via CTAP2 hybrid transport to enable cross-device flows. | [1], [6] |
 | WU-DC-07 | The WU SHOULD register as a credential provider for the `"openid4vci-v1"` protocol to support issuance via the DC API. | [1] §7.8.3 |
@@ -319,7 +322,7 @@ Conformance testing for this pre-flight specification will be defined as part of
 | # | Reference |
 |---|-----------|
 | [1] | W3C, "Digital Credentials API", W3C Working Draft, 15 July 2026, https://www.w3.org/TR/2026/WD-digital-credentials-20260715/ |
-| [2] | WE BUILD, "Conformance Specification: Credential Presentation v1.1 (CS-002)", 2026 |
+| [2] | WE BUILD, "Conformance Specification: Credential Presentation v1.4 (CS-002)", 2026 |
 | [3] | W3C, "Credential Management Level 1", W3C Recommendation, https://www.w3.org/TR/credential-management-1/ |
 | [4] | OpenID Foundation, "OpenID for Verifiable Presentations (OpenID4VP) 1.0", https://openid.net/specs/openid-4-verifiable-presentations-1_0.html (DC API profile: Appendix A) |
 | [5] | W3C Web Identity & Credentials Adoption CG, "Digital Credentials API Ecosystem Support", https://digitalcredentials.dev/ecosystem-support |
