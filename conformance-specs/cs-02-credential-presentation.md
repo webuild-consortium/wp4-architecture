@@ -67,15 +67,12 @@ Fix: `redirect_uri` in response only necessary in same-device scenario and not i
 - [Annex A: Asynchronous Machine-to-Machine (M2M) OpenID4VP Profile](#annex-a-asynchronous-machine-to-machine-m2m-openid4vp-profile)
   - [A.1 Functional & Architectural Overview](#a1-functional--architectural-overview)
   - [A.2 Process Walkthrough](#a2-process-walkthrough)
-- [Annex B: Improvement Proposal: Preserving Standard OAuth for Issuance and Expanding Endpoints for Presentation](#annex-b-improvement-proposal-preserving-standard-oauth-for-issuance-and-expanding-endpoints-for-presentation)
+- [Annex B: Endpoint Publication and Discovery for Business Wallet Presentation](#annex-b-endpoint-publication-and-discovery-for-business-wallet-presentation)
   - [B.1 Introduction & Context](#b1-introduction--context)
-  - [B.2 The Core Conflict: Endpoint Overloading](#b2-the-core-conflict-endpoint-overloading)
-  - [B.3 Proposed Architecture: Dual Presentation Endpoints](#b3-proposed-architecture-dual-presentation-endpoints)
-    - [B.3.1 The Issuance Side: Preserving the OAuth Standard](#b31-the-issuance-side-preserving-the-oauth-standard)
-    - [B.3.2 The Presentation Side: Interactive Profile](#b32-the-presentation-side-interactive-profile)
-    - [B.3.3 The Presentation Side: Machine-to-Machine Profile)](#b33-the-presentation-side-machine-to-machine-profile)
-  - [B.4 Strategic Benefits for the LSP](#b4-strategic-benefits-for-the-lsp)
-
+  - [B.2 Endpoint Publication for Credential Presentation](#b2-endpoint-publication-for-credential-presentation)
+  - [B.3 Endpoint Discovery and Selection](#b3-endpoint-discovery-and-selection)
+  - [B.4 Alignment with OpenID4VP](#b4-alignment-with-openid4vp)
+ 
 # 1. Introduction
 
 This document defines the **WE BUILD Conformance Specification for Credential Presentation**, describing how Wallet Units (WU) and Verifiers interoperate using OpenID for Verifiable Presentations (OpenID4VP) 1.0 [1] in alignment with the OpenID4VC High Assurance Interoperability Profile (HAIP) 1.0 [2] and ETSI TS 119 472-2 [3], based on the decision recorded in WE BUILD [ADR Base Protocols](https://github.com/webuild-consortium/architecture/blob/main/adr/base-protocols.md).
@@ -450,7 +447,7 @@ Verifiers MUST NOT:
 * Disable nonce or audience validation
 * Use a `client_id` scheme other than `x509_hash`
 * Omit `verifier_info` from the Presentation Request Object
-* return `redirect_uri` in the response to the `verifiable_presentation` in cross_device mode.
+* return `redirect_uri` in the response to the `verifiable_presentation` in M2M processing.
 
 Verifiers MAY:
 
@@ -505,7 +502,7 @@ POST /vp_m2m_authorize HTTP/1.1
 Host: example.business_wallet.com
 Accept: application/json
 
-client_id=redirect_uri%3Ahttps%3A%2F%2Febw.verifier.org%2Fcb
+client_id=x509_hash%3A...
 &request=eyJrd...
 ```
 
@@ -527,13 +524,13 @@ Content-Type: application/json
 ```
 
 
-**Response** If the request is declined at a later stage
+**Response** If the request is declined at a later stage (for example, due to the absence of an approval rule)
 ```
 POST /response HTTP/1.1
 Content-Type: application/x-www-form-urlencoded
 
 error=access_denied&
-state=original-state-value
+state=<echoed state, if present in the request>
 ```
 
 Wallet MUST retrieve or validate the Presentation Request Object.
@@ -773,37 +770,53 @@ This acknowledgment confirms successful receipt of the response, regardless of w
 | **4. Presentation Receipt Acknowledgment** | Verifier validates the received response, correlates it using `state`, and returns an HTTP 200 OK acknowledgment to the EBW. | Verifier validates the received response, correlates it using `state`, and returns an HTTP 200 OK acknowledgment to the EBW. |
 
 
-# Annex B: Improvement Proposal: Preserving Standard OAuth for Issuance and Expanding Endpoints for Presentation
+# Annex B: Endpoint Publication and Discovery for Business Wallet Presentation
 
 ## B.1 Introduction & Context
-Due to its nature, the **Business Wallet** fulfills a dual role: it acts as an **Issuer** via OpenID4VCI and as a **Holder** via OpenID4VP. Because both protocols are built on top of the OAuth 2.0 and OIDC infrastructure, a routing conflict emerges in practice when attempting to funnel all traffic streams through identical endpoints. 
 
-To resolve this conflict without disrupting proven OAuth infrastructures, this annex proposes a clean separation of concerns by introducing **two dedicated endpoint extensions for presentation**. This approach keeps the standard OAuth endpoints exclusively for issuance, while providing specific, logically named endpoints for both interactive and M2M presentation flows.
+The WP4 ADR "EBW's EAA extension for the EDD" requires every Business Wallet to publish the endpoints needed to support machine-to-machine interactions, allowing relying parties to reach a wallet without requiring the business owner to be involved.
 
-## B.2 The Core Conflict: Endpoint Overloading
-When adhering to the interactive `grant_type=authorization_code` flow for credential issuance, the Business Wallet acts as a traditional OAuth Authorization Server. External applications that wish to receive a credential initiate the process by requesting an access token by calling the authorization endpoint of the wallet. 
+This annex specifies the proposed endpoint publication and discovery approach for credential presentation.
 
-The conflict arises as soon as that same Business Wallet is required to act as a holder to provide a verifiable presentation. Triggering presentation requests via the exact same authorization endpoint leads to severe routing complexity and potential security risks within off-the-shelf OAuth gateways, as the payload structures (such as the `presentation_definition`) differ fundamentally. To keep the architecture clean and maintainable, a complete separation of paths is required for each specific flow profile.
+The European Digital Directory (EDD) enables a Verifier to discover the relevant presentation endpoints based on the organisation's identifier. Since the Verifier initially knows only this identifier, the EDD provides the information needed to determine which presentation methods are supported by the Business Wallet and how to initiate the corresponding presentation request.
 
-## B.3 Proposed Architecture: Dual Presentation Endpoints
-This architecture decouples the Business Wallet endpoints based on both the active role (Issuer vs. Holder) and the interaction profile (Interactive vs. M2M), introducing two distinct presentation endpoints:
+## B.2 Endpoint Publication for Credential Presentation
 
-### B.3.1 The Issuance Side: Preserving the OAuth Standard
-The credential issuance flow remains 100% compliant with the standard OAuth 2.0 specification.
-* **Flow integrity:** Issuers initiate a standard authorization code flow via the default `authorization_endpoint`. 
-* **Interoperability:** Authorization Servers and OAuth libraries process these requests out-of-the-box without requiring custom routing or parsing rules.
+To support both interactive and machine-to-machine credential presentation, two distinct endpoints are proposed for publication in the EDD.
 
-### B.3.2 The Presentation Side: Interactive Profile
-For interactive/frontend presentation flows involving user or browser redirection, a dedicated endpoint named `vp_authorization_endpoint` is utilized.
-* **Isolation of Concerns:** This endpoint isolates the complex front-channel OpenID4VP presentation logic (such as browser-based redirection and user consent) away from both the issuance and the M2M pipelines.
-* **Conflict Avoidance:** It completely eliminates routing collisions that occur when browser-based issuance and browser-based presentation share the same path.
+**Interactive Presentation Endpoint**
 
-### B.3.3 The Presentation Side: Machine-to-Machine Profile
-For M2M verifiable presentations, a dedicated endpoint named `vp_m2m_authorization_endpoint` is introduced.
-* **Standard Alignment:** The internal logic of this endpoint stays as close as possible to the pure OpenID4VP presentation request specifications and respects the guidelines within the WE BUILD conformance specifications.
-* **Path Separation:** By giving the M2M flow its own explicit endpoint, back-to-back automated traffic is fully isolated from the standard issuance pipeline, preventing gateway confusion.
+The authorization_endpoint identifies the Business Wallet endpoint used for interactive OpenID4VP presentation flows.<br/>
+This endpoint supports presentation flows involving interaction with the business owner, for example through user interaction or browser-based redirection.
 
-## B.4 Strategic Benefits for the LSP
-* **Optimal Alignment with WE BUILD:** The `vp_m2m_authorization_endpoint` is tailored to implement the OpenID4VP requirements exactly as envisioned within the WE BUILD conformance specifications, but without the downside of endpoint pollution.
-* **Zero Breaking Changes for Issuance:** The standard issuance pipeline remains untouched and strictly compliant with standard OAuth 2.0 gateways.
-* **Maximum Security & Auditability:** Explicit endpoints for explicit flows mean that security policies, firewalls, and rate-limiting can be configured highly granularly per endpoint.
+**Machine-to-Machine Presentation Endpoint**
+
+The m2m_authorization_endpoint identifies the Business Wallet endpoint used for machine-to-machine OpenID4VP presentation flows.<br/>
+This endpoint is intended for automated presentation requests without requiring the business owner to participate interactively.
+
+The publication of these endpoints separately reflects the fact that support for machine-to-machine presentation is an optional capability determined by the Business Wallet owner. The owner decides whether this capability is enabled for their Business Wallet and whether the corresponding endpoint is published in the EDD.
+
+## B.3 Endpoint Discovery and Selection
+
+The Verifier does not need prior knowledge of the Business Wallet's technical endpoints.<br/>
+Based on the organisation's identifier, the Verifier retrieves the corresponding endpoint information from the EDD.
+
+Within the WE BUILD profile, the following rules apply:
+
+- The publication of the authorization_endpoint is mandatory for every Business Wallet.
+- The publication of the m2m_authorization_endpoint is optional and is determined by the Business Wallet owner.
+- If the m2m_authorization_endpoint is published in the EDD, the Business Wallet indicates support for machine-to-machine presentation.
+- If the m2m_authorization_endpoint is not published in the EDD, machine-to-machine presentation is considered unsupported by that Business Wallet.
+- The Verifier MUST use this information to determine whether machine-to-machine presentation is available before initiating a presentation request.
+
+The Verifier selects the appropriate endpoint according to the required interaction model:
+
+- If machine-to-machine presentation is supported and appropriate for the intended transaction, the Verifier uses the m2m_authorization_endpoint.
+- If machine-to-machine presentation is not supported, the Verifier MUST use the authorization_endpoint to initiate an interactive presentation flow, where appropriate.
+
+This approach allows the Verifier to establish the availability of the required presentation method before initiating the presentation request. It avoids unnecessary attempts to initiate unsupported machine-to-machine interactions and eliminates the need for additional error handling to establish whether the capability is supported.
+
+## B.4 Alignment with OpenID4VP
+Both presentation endpoints follow the applicable OpenID4VP specifications and WE BUILD conformance requirements.
+
+The distinction between the endpoints concerns the interaction model and the corresponding discovery mechanism. It does not introduce a separate presentation protocol or change the underlying OpenID4VP exchange model.
