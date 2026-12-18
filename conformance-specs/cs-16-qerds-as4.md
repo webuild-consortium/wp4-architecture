@@ -61,8 +61,8 @@ Once published, an ID's area/sequence pair MUST NOT be reassigned to a different
 The ETSI EN 319 522 four-corner model defines four roles:
 
 - **C1 — User Application**: the sender's originating application. Out of scope (§2).
-- **C2 — Sender QeRDS Provider**: accepts a submission from C1, issues Submission Acceptance Evidence, and relays the message to C3 over AS4. **In scope.**
-- **C3 — Recipient QeRDS Provider**: receives the AS4 User Message from C2, issues Relay Acceptance Evidence (implicitly, via a verified signed Receipt back to C2), delivers to C4, and issues Delivery Evidence or Non-Delivery Evidence. **In scope.**
+- **C2 — Sender QeRDS Provider**: accepts a submission from C1, issues Submission Acceptance Evidence, relays the message to C3 over AS4, and issues its own Relay Acceptance Evidence on C3's verified signed Receipt (§6). **In scope.**
+- **C3 — Recipient QeRDS Provider**: receives the AS4 User Message from C2, issues Relay Acceptance Evidence when it accepts the message and returns a signed Receipt to C2, delivers to C4, and issues Delivery Evidence or Non-Delivery Evidence. **In scope.**
 - **C4 — Destination Application**: the recipient's application, receiving delivery from C3. Out of scope (§2).
 
 This document profiles the **C2–C3 channel only**. Where C2 and C3 are the same provider instance ("same-provider topology"), see §7 area `TOPO`.
@@ -105,7 +105,7 @@ sequenceDiagram
         C3-->>C2: 200 OK + signed Receipt Signal Message<br/>(ebbpsig:NonRepudiationInformation, AS4CONF-MSG-005..007)
         Note over C2: Verify Receipt<br/>Issue B.1 RelayAcceptance evidence (C2 side)
     else C3 cannot accept
-        Note over C3: Issue B.3 RelayFailure evidence
+        Note over C3: Issue B.2 RelayRejection evidence
         C3-->>C2: Non-200 / no Receipt returned
         Note over C2: Absence of verified Receipt<br/>→ issue B.3 RelayFailure evidence (C2 side, AS4CONF-EVI-004)
     end
@@ -235,7 +235,7 @@ The table below maps the 22 ETSI events to this document's C1–C4 role vocabula
 | Category | Events | Issuer | Target | [ETSI-319-522] clause |
 |---|---|---|---|---|
 | A — Submission | `A.1 SubmissionAcceptance`, `A.2 SubmissionRejection` | C2 (S-ERDS) | C1 | §6.2.2 |
-| B — Inter-ERDS relay | `B.1 RelayAcceptance`, `B.2 RelayRejection`, `B.3 RelayFailure` | C3 (Relayed ERDS) / C2 (on failure) | C2 / C1 | §6.2.3 |
+| B — Inter-ERDS relay | `B.1 RelayAcceptance`, `B.2 RelayRejection`, `B.3 RelayFailure` | C3 (Relayed ERDS): B.1, B.2 / C2 (Relaying ERDS): B.1 on C3's verified Receipt (§6), B.3 | C2 / C1 | §6.2.3 |
 | C — Recipient acceptance/rejection | `C.1`–`C.6` | C3 (R-ERDS) | C1/C2 | §6.2.4 |
 | D — Consignment | `D.1`–`D.6` | C3 (R-ERDS) | C1/C2 | §6.2.5 |
 | E — Handover | `E.1 ContentHandover`, `E.2 ContentHandoverFailure` | C3 (R-ERDS) | C1/C2 | §6.2.6 |
