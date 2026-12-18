@@ -114,7 +114,7 @@
 | Block                  | Purpose                                               | Test cases                                                                                                                                        | Notes                                                                                                   |
 |:-----------------------|:------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------|
 | **CS-01 Issuance**     | The wallet can receive credentials/attestations       | At least one, defined by the use case. Illustrative example: `VCI-006` in `PA3.Scenario1` (pre-authorized code, SD-JWT, X.509, without BWUA)                   | **Key Attestation (KA) is required.**                                                                   |
-| **CS-02 Presentation** | The wallet can present requested claims to a Verifier | At least one, defined by the use case. Illustrative example: `VP-001` in `PA3.Scenario1` (DCQL request for `urn:eu.europa.ec.eudi:pid:1`, claim `family_name`) | Flow: retrieve the `openid4vp` request → present the credential → check and log the transaction status. |
+| **CS-02 Presentation** | The wallet can present requested claims to a Verifier | At least one, defined by the use case. Illustrative example: `VP-001` in `PA3.Scenario1` (DCQL request for `urn:eudi:pid:1`, claim `family_name`) | Flow: retrieve the `openid4vp` request → present the credential → check and log the transaction status. |
 
 > **Naming:** In the tracker, CS-01 and CS-02 are grouped as **CS-Basic**. Run them once per wallet type (EBW and each EUDI Wallet).
 
@@ -344,7 +344,7 @@ Use a supported federated account to authenticate and initiate the credential is
 
 ##### Prepare proof request (RP)
 * Import `PID.schema.json` into your EBW (or ask your wallet provider to enable it).
-* Build the request yourself, or use `PID.dcql.standard.json`. Baseline test: `urn:eu.europa.ec.eudi:pid:1` with `family_name`.
+* Build the request yourself, or use `PID.dcql.standard.json`. Baseline test: `urn:eudi:pid:1` with `family_name`.
 
 ---
 #### 8.2.2 QEAA to EUDI Wallet 
