@@ -1,12 +1,13 @@
 # WE BUILD - Conformance Specification:  Credential Presentation
 
-Version 1.4
-Date: 6 November 2026
+Version 1.5
+Date: 18 December 2026
 
 **Revision history**
 
-* Version 1.4 (6 November 2026): Introduction of the business wallet invocation mechanism; issue #249. The business wallet is a server-based application in the cloud. It requires a different invocation method compared to the personal wallet (EUDI wallet).<br/>The Business Wallet can also be used in an M2M scenario. Proposal for an M2M profile in Annex A.<br/>
+* Version 1.5 (18 December 2026): Introduction of the business wallet invocation mechanism; issue #249. The business wallet is a server-based application in the cloud. It requires a different invocation method compared to the personal wallet (EUDI wallet).<br/>The Business Wallet can also be used in an M2M scenario. Proposal for an M2M profile in Annex A.<br/>
 Fix: `redirect_uri` in response only necessary in same-device scenario and not in cross-device scenario. (6.1.7 and 6.2.7)
+* Version 1.4 (16 December 2026): Added credential type matching on `vct` and `aka_vcts`, following the ADR [VCT naming scheme](../adr/vct-naming-scheme.md) (issue [#357](https://github.com/webuild-consortium/wp4-architecture/issues/357)).
 * Version 1.3 (5 November 2026): Aligned `verifier_info` with Annex XII of Regulation (EU) 2026/1731. `verifier_info` now carries `registration_cert`, and `registrar_dataset` is removed.
 * Version 1.2 (23 September 2026): Restricted the Verifier's `client_id` to the `x509_hash` Client Identifier Scheme, added `haip-vp://` and `eu-eaap://` as additional Wallet invocation schemes, and added the mandatory `verifier_info` parameter (RP Registrar-provided data and, where available, the WRPRC) to the Presentation Request Object, aligning with the finalised OpenID4VC HAIP 1.0 and ETSI TS 119 472-2, resolving issue [#341](https://github.com/webuild-consortium/wp4-architecture/issues/341). Also corrected and restructured Section 8.3 (Presentation Response Endpoint) to match OpenID4VP 1.0's actual `direct_post.jwt` semantics (encrypted `response` parameter, form-urlencoded transport, defined error codes, and the `redirect_uri` acknowledgement), and aligned Sections 6.1.6/6.1.7/6.2.6/6.2.7 accordingly.
 * Version 1.1 (30 April 2026): Approved.
@@ -106,6 +107,7 @@ This specification defines the conformance profile for high‑assurance credenti
     * `https://` Wallet invocation - EB wallet (EBW)
     * `x509_hash` Client Identifier Scheme for the Verifier's `client_id`
     * `verifier_info` parameter carrying the WRPRC
+    * Credential type matching on `vct` and `aka_vcts`
     * Interactive and machine-to-machine (M2M)
  
 
@@ -172,6 +174,8 @@ High‑level steps:
 
 ***NOTE_CS02_04: `verifier_info` is a JSON array in the Request Object. One element (`format`: `registration_cert`) carries the base64url-encoded WRPRC, per ETSI TS 119 472-2 [3] clause 6.3.2.2 (requirements OIDFVP-HAIP-COMMON-REQ-RO-01 and RO-13 to RO-16), as amended by Annex XII of Commission Implementing Regulation (EU) 2026/1731, which voids RO-02 to RO-12. This specification therefore does not define a `registrar_dataset` element. A Verifier that still sends one does not fail conformance, and a Wallet Unit is not required to process it. See Section 8.2 for the structure.***
 
+***NOTE_CS02_05: The optional `aka_vcts` claim lists further types that a credential has, in addition to its `vct`. It is defined in SD-JWT VC draft 28 [6], Section 2.2.2.2; all other requirements on SD-JWT VC credentials continue to follow [4]. Values are compared as exact, case-sensitive strings, and no Type Metadata is needed. For example, a PID with `vct` `urn:eudi:pid:de:1` and `urn:eudi:pid:1` in `aka_vcts` matches a request for `urn:eudi:pid:1`. A match does not show that the Issuer is authorised to issue that type. This rule follows the European Commission erratum on type matching [7].***
+
 
 # 6. High-level Flows
 
@@ -212,7 +216,7 @@ haip-vp://?request_uri=<URL>   # OPTIONAL
 
 **EBW**
 
-1. The Verifier retrieves the `authorization_endpoint` by using the lookup service at EDD ([6])
+1. The Verifier retrieves the `authorization_endpoint` by using the lookup service at EDD ([8])
 
 2. The Verifier sends the Presentation Request to the business wallet's `authorization_endpoint` over the front-channel (redirects the user-agent).
 
@@ -327,7 +331,7 @@ It is more robust to always include the `state` parameter as a precaution. In th
 
 **EBW**
 
-1. The Verifier retrieves the `m2m_authorization_endpoint` by using the lookup service at EDD ([6])
+1. The Verifier retrieves the `m2m_authorization_endpoint` by using the lookup service at EDD ([8])
    If `m2m_authorization_endpoint` is not present, the WU does not support M2M.
 
 2. The Verifier sends the Presentation Request to the WU's `m2m_authorization_endpoint` over the back-channel (HTTP POST).
@@ -396,8 +400,9 @@ Wallets MUST:
 9. Generate JWT‑based Presentation Proof.
 10. Bind Presentation Proof to Verifier’s nonce and audience.
 11. Submit Presentation Responses to the Presentation Response Endpoint.
-12. Disclose the `authorization_endpoint` to which the presentation request can be sent, within EDD. (see Annex B)
-13. Include the `state` parameter in the response to Verifier's Response Endpoint if this parameter was included in the presentation request.
+12. Treat a credential as matching a requested type if that type is identical to the credential's `vct` value or to one of its `aka_vcts` values. (See **NOTE_CS02_05**)
+13. Disclose the `authorization_endpoint` to which the presentation request can be sent, within EDD. (see Annex B)
+14. Include the `state` parameter in the response to Verifier's Response Endpoint if this parameter was included in the presentation request.
 
 Wallets MUST NOT:
 
@@ -430,8 +435,9 @@ Verifier obligations are listed below in two groups: per-transaction protocol be
     * Holder binding
     * Nonce and audience binding
     * Satisfaction of request constraints
+    * Credential type: a credential matches a requested type if that type is identical to the credential's `vct` value or to one of its `aka_vcts` values (See **NOTE_CS02_05**)
 
-   (Wallet reciprocal: 7.1.7 to 7.1.10)
+   (Wallet reciprocal: 7.1.7 to 7.1.10, 7.1.12)
 
 **Verifiers MUST, at deployment:**
 
@@ -657,7 +663,11 @@ An implementation **conforms to this specification as an Issuer** if it:
 
 [5]	WE BUILD (2025) Interoperability Test Bed - Reference Specification, 12 November, Available at: [https://github.com/webuild-consortium/wp4-interop-test-bed/blob/main/docs/reference-implementation-interoperability-test-bed.md](https://github.com/webuild-consortium/wp4-interop-test-bed/blob/main/docs/reference-implementation-interoperability-test-bed.md) (Accessed: 24 November 2025).
 
-[6] WE BUILD (2026) Conformance Specification CS-05: Business Wallet Unit Attestation (BWUA) Lifecycle.
+[6]	IETF (2026) SD-JWT-based Verifiable Digital Credentials (SD-JWT VC), draft 28, 30 November. IETF. Available at: [https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-28.html](https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-28.html) (Accessed: 16 December 2026).
+
+[7]	European Commission (2026) Errata: ETSI TS 119 472-2 and ETSI TS 119 472-3 - Matching of PID and attestation types in SD-JWT VC format, 23 November. Available at: [https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/issues/681](https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/issues/681) (Accessed: 16 December 2026).
+
+[8] WE BUILD (2026) Conformance Specification CS-05: Business Wallet Unit Attestation (BWUA) Lifecycle.
 
 
 # Annex A: Asynchronous Machine-to-Machine (M2M) OpenID4VP Profile

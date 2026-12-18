@@ -1,11 +1,12 @@
 # WE BUILD - Pre-flight Conformance Specification: Credential Presentation and Issuance via the Digital Credentials API
 
-Version 1.0 / Pre-flight Draft
-Date: 4 July 2026
+Version 1.2 / Pre-flight Draft
+Date: 16 December 2026
 
-**Authors**: WP4 Architecture
+**Authors / Contributors**: WP4 Architecture
 
 * Leif Johansson <leifj@siros.org>
+* George J Padayatti, iGrant.io, Sweden
 
 ## Table Of Contents
 
@@ -83,7 +84,7 @@ The Digital Credentials API [1] extends the W3C Credential Management API [3] to
 
 This flow keeps the OpenID4VP request/response semantics from CS-002 intact while replacing the invocation and transport mechanism with the browser-native DC API.
 
-The key specification governing this interaction is the **W3C Digital Credentials API** [1], which at the time of writing is a Working Draft. Browser support is available in Chrome 141+ on Android, macOS, and desktop platforms, and is progressing in other browsers. Cross-device support via hybrid transport is at an earlier stage (see §6.2 and [6]).
+The key specification governing this interaction is the **W3C Digital Credentials API** [1], which at the time of writing is a Working Draft. Browser support is available in Chrome 141+ on Android, macOS, and desktop platforms, and is progressing in other browsers (see §8). Cross-device support via hybrid transport is at an earlier stage (see §6.2 and [6]).
 
 # 6. High-level Flows
 
@@ -125,9 +126,11 @@ The browser:
 
 The wallet unit:
 1. Parses and validates the OpenID4VP request as specified in CS-002 §6.1.3.
-2. Identifies matching credentials.
+2. Identifies matching credentials. Credential types are matched on `vct` and `aka_vcts` as specified in CS-002 §7.1.
 3. Presents a consent screen to the holder, showing the requested attributes and the verifier's identity.
 4. Upon consent, generates the verifiable presentation with selective disclosure as appropriate.
+
+> **Note:** On platforms that match credentials before they invoke the wallet unit, a credential is found by its `aka_vcts` values only if the wallet unit also registers those values with the platform.
 
 ### 6.1.5 Response Delivery
 
@@ -137,6 +140,7 @@ The wallet unit returns the OpenID4VP response via the DC API. The browser deliv
 
 The verifier validates the presentation response as specified in CS-002 §6.1.7, including:
 - Signature verification
+- Credential type matching on `vct` and `aka_vcts` (CS-002 §7.2)
 - Credential status checks
 - Trust chain validation
 
@@ -230,7 +234,7 @@ The wallet unit returns a response via the DC API. The browser delivers it to th
 | WU-DC-01 | The WU MUST register itself with the platform as a digital credential provider for the `"openid4vp-v1-signed"` protocol. | [1] §7.8.2 |
 | WU-DC-02 | The WU MUST accept OpenID4VP authorization requests received via the DC API. | [1], [4] |
 | WU-DC-03 | The WU MUST return OpenID4VP authorization responses via the DC API response mechanism. | [1], [4] |
-| WU-DC-04 | The WU MUST support the same credential formats and selective disclosure mechanisms as required by CS-002 §7.1. | [2] |
+| WU-DC-04 | The WU MUST support the same credential formats, selective disclosure mechanisms and credential type matching (`vct` and `aka_vcts`) as required by CS-002 §7.1. | [2] |
 | WU-DC-05 | The WU SHOULD support both DC API and `openid4vp://` invocation to ensure backward compatibility. | [2], [4] |
 | WU-DC-06 | The WU SHOULD support receiving DC API requests via CTAP2 hybrid transport to enable cross-device flows. | [1], [6] |
 | WU-DC-07 | The WU SHOULD register as a credential provider for the `"openid4vci-v1"` protocol to support issuance via the DC API. | [1] §7.8.3 |
@@ -264,7 +268,9 @@ The wallet unit returns a response via the DC API. The browser delivers it to th
 
 > **Note:** This section is informative and provides implementation guidance for the testing phase. It does not contain normative requirements.
 
-The DC API is not yet universally supported across browsers and platforms. At the time of writing, presentation support is available in Chrome 141+ on Android, macOS, and desktop platforms, with other browsers at various stages of development [6]. Verifiers and wallet providers MUST plan for environments where the DC API is absent or where the `"openid4vp-v1-signed"` protocol is not natively supported.
+The DC API is not yet universally supported across browsers and platforms. At the time of writing (December 2026), presentation support is available in Chrome 141+ on Android, macOS, and desktop platforms, with other browsers at various stages of development [5]. Verifiers and wallet providers MUST plan for environments where the DC API is absent or where the `"openid4vp-v1-signed"` protocol is not natively supported.
+
+On Apple platforms, Safari 26 supports only `org-iso-mdoc` (ISO/IEC 18013-7 Annex C). Safari 27.3 (beta) adds OpenID4VP [8], and native wallets register for it through IdentityDocumentServices [9]. Apple does not support issuance via the DC API (§6.3) yet, and does not document OpenID4VP over hybrid transport (§6.2).
 
 Verifiers SHOULD use `DigitalCredential.userAgentAllowsProtocol("openid4vp-v1-signed")` to detect protocol support before attempting a DC API call [1] §7.7.3.
 
@@ -272,7 +278,7 @@ Two complementary polyfill strategies exist to bridge these gaps. They address d
 
 ## 8.1 Browser Extension Polyfill (Wallet-side)
 
-The DC API requires wallet units to register as credential providers at the OS or browser level. Web-based wallet units — running as ordinary web applications or PWAs — cannot do this because the registration path requires native platform integration (e.g. Android CredentialManager, iOS AuthenticationServices).
+The DC API requires wallet units to register as credential providers at the OS or browser level. Web-based wallet units — running as ordinary web applications or PWAs — cannot do this because the registration path requires native platform integration (e.g. Android CredentialManager, iOS IdentityDocumentServices).
 
 A **browser extension** can act as a polyfill on the wallet side by:
 
@@ -316,9 +322,11 @@ Conformance testing for this pre-flight specification will be defined as part of
 | # | Reference |
 |---|-----------|
 | [1] | W3C, "Digital Credentials API", W3C Working Draft, 15 July 2026, https://www.w3.org/TR/2026/WD-digital-credentials-20260715/ |
-| [2] | WE BUILD, "Conformance Specification: Credential Presentation v1.1 (CS-002)", 2026 |
+| [2] | WE BUILD, "Conformance Specification: Credential Presentation v1.4 (CS-002)", 2026 |
 | [3] | W3C, "Credential Management Level 1", W3C Recommendation, https://www.w3.org/TR/credential-management-1/ |
 | [4] | OpenID Foundation, "OpenID for Verifiable Presentations (OpenID4VP) 1.0", https://openid.net/specs/openid-4-verifiable-presentations-1_0.html (DC API profile: Appendix A) |
 | [5] | W3C Web Identity & Credentials Adoption CG, "Digital Credentials API Ecosystem Support", https://digitalcredentials.dev/ecosystem-support |
 | [6] | FIDO Alliance, "Client to Authenticator Protocol (CTAP) 2.2 — Hybrid Transport", https://fidoalliance.org/specs/fido-v2.2-rd-20230321/fido-client-to-authenticator-protocol-v2.2-rd-20230321.html#hybrid-transport |
 | [7] | OpenID Foundation, "OpenID for Verifiable Credential Issuance (OID4VCI) 1.0", https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html |
+| [8] | Apple, "Safari 27.3 Beta Release Notes", 16 November 2026, https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes |
+| [9] | Apple, "IdentityDocumentServices", Apple Developer Documentation, https://developer.apple.com/documentation/identitydocumentservices |
