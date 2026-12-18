@@ -212,14 +212,14 @@ haip-vp://?request_uri=<URL>   # OPTIONAL
 
 **EBW**
 
-1. The Verifier retrieves the `vp_authorization_endpoint` by using the lookup service at EDD ([12])
+1. The Verifier retrieves the `authorization_endpoint` by using the lookup service at EDD ([6])
 
-2. The Verifier sends the Presentation Request to the business wallet's `vp_authorization_endpoint` over the front-channel (redirects the user-agent).
+2. The Verifier sends the Presentation Request to the business wallet's `authorization_endpoint` over the front-channel (redirects the user-agent).
 
 3. Wallet retrieves or validates the signed Presentation Request Object.
 
 >[!NOTE]
->For `vp_authorization_endpoint` see Annex B.
+>For `authorization_endpoint` see Annex B.
 
 ### 6.1.3 WU Validation
 
@@ -327,10 +327,10 @@ It is more robust to always include the `state` parameter as a precaution. In th
 
 **EBW**
 
-1. The Verifier retrieves the `vp_m2m_authorization_endpoint` by using the lookup service at EDD ([6])
-   If `vp_m2m_authorization_endpoint` is not present, the WU in question does not support M2M.
+1. The Verifier retrieves the `m2m_authorization_endpoint` by using the lookup service at EDD ([6])
+   If `m2m_authorization_endpoint` is not present, the WU does not support M2M.
 
-2. The Verifier sends the Presentation Request to the WU's `vp_m2m_authorization_endpoint` over the back-channel (HTTP POST).
+2. The Verifier sends the Presentation Request to the WU's `m2m_authorization_endpoint` over the back-channel (HTTP POST).
 
 3. The WU receives the request and retrieves and/or validates the signed Presentation Request Object.
 
@@ -352,7 +352,7 @@ It is more robust to always include the `state` parameter as a precaution. In th
 >Acceptance of the request does not imply that the WU will automatically process it immediately. The Verifier must be aware of this when designing the solution.
 
 >[!NOTE]
->For `vp_m2m_authorization_endpoint` see Annex B.
+>For `m2m_authorization_endpoint` see Annex B.
 
 
 ### 6.3.3 Wallet Validation
@@ -396,7 +396,7 @@ Wallets MUST:
 9. Generate JWT‑based Presentation Proof.
 10. Bind Presentation Proof to Verifier’s nonce and audience.
 11. Submit Presentation Responses to the Presentation Response Endpoint.
-12. Disclose the `vp_authorization_endpoint` to which the presentation request can be sent, within EDD. (see Annex B)
+12. Disclose the `authorization_endpoint` to which the presentation request can be sent, within EDD. (see Annex B)
 13. Include the `state` parameter in the response to Verifier's Response Endpoint if this parameter was included in the presentation request.
 
 Wallets MUST NOT:
@@ -410,8 +410,8 @@ Wallets MUST NOT:
 Business Wallets MAY:
 
 * Support the M2M Presentation flow
-* Disclose the `vp_m2m_authorization_endpoint` to which the M2M presentation request can be sent, within EDD. (see Annex B)<br/>
-  If the business wallet supports the M2M Presentation flow, the `vp_m2m_authorization_endpoint` MUST be disclosed within EDD.
+* Disclose the `m2m_authorization_endpoint` to which the M2M presentation request can be sent, within EDD. (see Annex B)<br/>
+  If the business wallet supports the M2M Presentation flow, the `m2m_authorization_endpoint` MUST be disclosed within EDD.
   
 ## 7.2 Verifier Requirements
 
@@ -488,7 +488,7 @@ Example:
 
 ```
 HTTP/1.1 302 Found
-Location: https://example.business_wallet.com/vp_authorize?request_uri=...
+Location: https://example.business_wallet.com/authorize?request_uri=...
 ```
 
 **EBW - M2M Interaction**
@@ -498,7 +498,7 @@ Method: POST \
 Example:
 
 ```
-POST /vp_m2m_authorize HTTP/1.1
+POST /m2m_authorize HTTP/1.1
 Host: example.business_wallet.com
 Accept: application/json
 
@@ -685,7 +685,7 @@ sequenceDiagram
   Note over V,B: Phase 1: Transaction Initialization
   activate V
   V->>V: Create request_object (response_mode=direct_post.jwt, response_uri, state)
-  V->>B: HTTP POST /vp_m2m_authorize (request_object OR request_uri)
+  V->>B: HTTP POST /m2m_authorize (request_object OR request_uri)
   activate B
 
   alt Flow A: Direct Request Object
@@ -721,7 +721,7 @@ sequenceDiagram
 ```
 
 **1. Transaction Initialization**<br/>
-The Verifier initiates the transaction by sending an HTTP POST request to the M2M-specific authorization endpoint of the EBW (`/vp_m2m_authorize`). The request specifies a `response_mode` of `direct_post.jwt`, routing metadata (`response_uri`), and a unique `state` parameter.
+The Verifier initiates the transaction by sending an HTTP POST request to the M2M-specific authorization endpoint of the EBW (`/m2m_authorize`). The request specifies a `response_mode` of `direct_post.jwt`, routing metadata (`response_uri`), and a unique `state` parameter.
 
 The Request Object is provided using one of the following two methods:
 - **1.1 Direct Request Object**<br/>
