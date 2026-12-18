@@ -39,6 +39,7 @@ Propose new ADRs using the [template](_template.md). Announce them to the [Archi
 30. [EAA Provider Identity Verification via Attestation Chaining](EAA-Chaining.md)
 31. [VCT naming scheme: URN by default, URL where the issuer publishes its own metadata](vct-naming-scheme.md)
 32. [Complementary hybrid trust model for EAA Provider identity verification](eaa-provider-identity-hybrid-trust-model.md)
+33. [Typed trust links for EAA Provider identity and authorisation](typed-trust-links.md)
 <!--END INDEX-->
 
 ## Supporting analysis
